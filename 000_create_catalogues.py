@@ -1236,7 +1236,8 @@ print(f'Rename catalogue saved to {rename_file} ({len(all_keep)} elements)')
 arc_dipole_families = {
     'MBD',
     'MBD0L_RF','MBD1L_RF','MBD2L_RF','MBD3L_RF',
-    'MBD3R_RF','MBD0R_RF','DS1R_RF','DL9R_RF','DL8R_RF','DL0R_RF',
+    'MBD0R_RF','MBD1R_RF','MBD2R_RF','MBD3R_RF',
+    'MBD8R_RF','MBD9R_RF','DS1R_RF','DL9R_RF','DL8R_RF','DL0R_RF',
 }
 
 # ── Dipole circuits ────────────────────────────────────────────────────────────
@@ -1306,22 +1307,16 @@ quad_circuit_rows = []
 for arc in arc_regions_ordered:
     _, ip1, ip2 = arc.split('_')
     ds1 = f'DS_{ip1}_r';  ds2 = f'DS_{ip2}_l'
-    arc_mask = df_raw['circuit_region'] == arc
-    s_mid = (df_raw[arc_mask]['s'].min() + df_raw[arc_mask]['s'].max()) / 2
     for polarity, families in [('qf', arc_quad_families_qf), ('qd', arc_quad_families_qd)]:
-        for side in ['l', 'r']:
+        family_mask = ((df_raw['element_type'] == 'Quadrupole') &
+                       (df_raw['family'].isin(families)) &
+                       (df_raw['circuit_region'].isin([ds1, arc, ds2])))
+        family_elements = df_raw[family_mask].copy().reset_index(drop=True)
+        # Match fccee_tapering.regions.define_circuits exactly: split the
+        # ordered arc+DS family list into two consecutive, near-equal groups.
+        for side, indices in zip(['l', 'r'], np.array_split(np.arange(len(family_elements)), 2)):
             circuit_name = f'CIRCUIT_{ip1}_{ip2}_{side}_{polarity}'
-            if side == 'l':
-                mask = ((df_raw['element_type'] == 'Quadrupole') &
-                        (df_raw['family'].isin(families)) &
-                        ((df_raw['circuit_region'] == ds1) |
-                         ((df_raw['circuit_region'] == arc) & (df_raw['s'] < s_mid))))
-            else:
-                mask = ((df_raw['element_type'] == 'Quadrupole') &
-                        (df_raw['family'].isin(families)) &
-                        (((df_raw['circuit_region'] == arc) & (df_raw['s'] >= s_mid)) |
-                         (df_raw['circuit_region'] == ds2)))
-            df_c = df_raw[mask].copy().sort_values('s').reset_index(drop=True)
+            df_c = family_elements.iloc[indices].copy().reset_index(drop=True)
             df_c['circuit'] = circuit_name;  df_c['arc'] = arc
             df_c['from_ds'] = ds1;           df_c['to_ds'] = ds2
             df_c['side'] = side;             df_c['polarity'] = polarity
@@ -1380,26 +1375,15 @@ arc_sext_focusing   = {'SF1A', 'SF2A'}
 sext_circuit_rows = []
 for arc in arc_regions_ordered:
     _, ip1, ip2 = arc.split('_')
-    ds1 = f'DS_{ip1}_r';  ds2 = f'DS_{ip2}_l'
-    arc_mask = df_raw['circuit_region'] == arc
-    s_mid = (df_raw[arc_mask]['s'].min() + df_raw[arc_mask]['s'].max()) / 2
     for family, fam_label in arc_sext_families_map.items():
-        for side in ['l', 'r']:
-            circuit_name = f'CIRCUIT_{ip1}_{ip2}_{side}_{fam_label}'
-            if side == 'l':
-                mask = ((df_raw['element_type'] == 'Sextupole') &
-                        (df_raw['family'] == family) &
-                        ((df_raw['circuit_region'] == ds1) |
-                         ((df_raw['circuit_region'] == arc) & (df_raw['s'] < s_mid))))
-            else:
-                mask = ((df_raw['element_type'] == 'Sextupole') &
-                        (df_raw['family'] == family) &
-                        (((df_raw['circuit_region'] == arc) & (df_raw['s'] >= s_mid)) |
-                         (df_raw['circuit_region'] == ds2)))
-            df_c = df_raw[mask].copy().sort_values('s').reset_index(drop=True)
-            df_c['circuit'] = circuit_name;  df_c['arc'] = arc;  df_c['side'] = side
-            df_c['family_label'] = fam_label
-            sext_circuit_rows.append(df_c)
+        circuit_name = f'CIRCUIT_{ip1}_{ip2}_{fam_label}'
+        mask = ((df_raw['element_type'] == 'Sextupole') &
+                (df_raw['family'] == family) &
+                (df_raw['circuit_region'] == arc))
+        df_c = df_raw[mask].copy().sort_values('s').reset_index(drop=True)
+        df_c['circuit'] = circuit_name;  df_c['arc'] = arc
+        df_c['family_label'] = fam_label
+        sext_circuit_rows.append(df_c)
 
 df_sext_circuits = pd.concat(sext_circuit_rows).reset_index(drop=True)
 
@@ -1413,19 +1397,17 @@ for arc in arc_regions_ordered:
     _, ip1, ip2 = arc.split('_')
     for family, fam_label in arc_sext_families_map.items():
         pol_str = 'focusing' if family in arc_sext_focusing else 'defocusing'
-        for side in ['l', 'r']:
-            circuit_name = f'CIRCUIT_{ip1}_{ip2}_{side}_{fam_label}'
-            df_c = df_sext_circuits[df_sext_circuits['circuit'] == circuit_name]
-            side_str = 'left' if side == 'l' else 'right'
-            with open(sext_circuit_file, 'a') as f:
-                f.write(f'\n{"=" * 80}\n')
-                f.write(f'### CIRCUIT: {circuit_name}  [{side_str} half of {arc} — {pol_str} ({family})]\n')
-                f.write(f'{"=" * 80}\n')
-                f.write(f'{"total_sextupoles":<30}{len(df_c)}\n\n')
-                f.write(df_c[['new_name','name','family','s','length',
-                               'k2','sgrad','sfield','betx','bety',
-                               'comment']].to_string(index=False))
-                f.write('\n')
+        circuit_name = f'CIRCUIT_{ip1}_{ip2}_{fam_label}'
+        df_c = df_sext_circuits[df_sext_circuits['circuit'] == circuit_name]
+        with open(sext_circuit_file, 'a') as f:
+            f.write(f'\n{"=" * 80}\n')
+            f.write(f'### CIRCUIT: {circuit_name}  [{arc} — {pol_str} ({family})]\n')
+            f.write(f'{"=" * 80}\n')
+            f.write(f'{"total_sextupoles":<30}{len(df_c)}\n\n')
+            f.write(df_c[['new_name','name','family','s','length',
+                           'k2','sgrad','sfield','betx','bety',
+                           'comment']].to_string(index=False))
+            f.write('\n')
 
 all_sext_circuit_names = set(df_sext_circuits['name'])
 df_sext_remaining = df_raw[
@@ -1496,12 +1478,29 @@ for _, row in df_quad_circuits.iterrows():
 for _, row in df_sext_circuits.iterrows():
     fam_circuits.setdefault(row['family'], set()).add(row['circuit'])
 
+standalone_names = set(df_dip_remaining['name']) | set(df_quad_remaining['name']) | set(df_sext_remaining['name'])
+standalone_by_family = (
+    df_raw[df_raw['name'].isin(standalone_names)]
+    .groupby('family')['name'].nunique().to_dict()
+)
+
 fam_circuit_str = {}
 for fam, circs in fam_circuits.items():
     cl = sorted(circs)
-    fam_circuit_str[fam] = f"{len(cl)} circuits: " + ', '.join(cl[:2]) + ('...' if len(cl) > 2 else '')
+    standalone_count = standalone_by_family.get(fam, 0)
+    suffix = f'; {standalone_count} standalone' if standalone_count else ''
+    fam_circuit_str[fam] = (
+        f"{len(cl)} shared circuits: "
+        + ', '.join(cl[:2])
+        + ('...' if len(cl) > 2 else '')
+        + suffix
+    )
 for fam in set(df_raw['family']) - set(fam_circuits):
-    fam_circuit_str[fam] = 'NOT DEFINED YET'
+    standalone_count = standalone_by_family.get(fam, 0)
+    fam_circuit_str[fam] = (
+        f'{standalone_count} standalone circuits'
+        if standalone_count else 'NO CIRCUIT ASSIGNMENT'
+    )
 
 # element → circuit (for flat sheet)
 elem_circuit = {}
@@ -1512,13 +1511,18 @@ for _, row in df_quad_circuits.iterrows():
 for _, row in df_sext_circuits.iterrows():
     elem_circuit[row['name']] = row['circuit']
 df_raw['circuit'] = df_raw['name'].map(elem_circuit).fillna('NOT DEFINED YET')
+standalone_mask = df_raw['name'].isin(standalone_names)
+df_raw.loc[standalone_mask, 'circuit'] = (
+    'STANDALONE::' + df_raw.loc[standalone_mask, 'name'].astype(str)
+)
+df_raw.loc[df_raw['circuit'] == 'NOT DEFINED YET', 'circuit'] = 'NO CIRCUIT ASSIGNMENT'
 
 # enrich catalogue and split_family
 catalogue['new_name_type'] = catalogue['family'].map(fam_new_name).fillna('NOT YET DEFINED')
 catalogue['regions']       = catalogue['family'].map(fam_regions).fillna('')
-catalogue['circuits']      = catalogue['family'].map(fam_circuit_str).fillna('NOT DEFINED YET')
+catalogue['circuits']      = catalogue['family'].map(fam_circuit_str).fillna('NO CIRCUIT ASSIGNMENT')
 split_family['new_name_type'] = split_family['family'].map(fam_new_name).fillna('NOT YET DEFINED')
-split_family['circuits']      = split_family['family'].map(fam_circuit_str).fillna('NOT DEFINED YET')
+split_family['circuits']      = split_family['family'].map(fam_circuit_str).fillna('NO CIRCUIT ASSIGNMENT')
 
 # ══════════════════════════════════════════════════════════════════════════════
 # THIN HIGHER-ORDER MULTIPOLES  (octupoles and decapoles)
@@ -1712,11 +1716,12 @@ sheets_index = [
     ('6. By_Region',        'Family summary per region with avg β-functions and circuits'),
     ('7. Elements_Flat',    'Every element: new name, old name, circuit, fields, β-functions'),
     ('8. Circuits_Dipoles', 'Main dipole circuits (DS+ARC+DS) for power converter engineers'),
-    ('9. Circuits_Quads',   'Arc quadrupole circuits (QF/QD, left/right) for power converters'),
-    ('10. Circuits_Sexts',  'Arc sextupole circuits for power converters'),
+    ('9. Circuits_Quads',   'QF/QD circuits split into two consecutive arc+DS halves'),
+    ('10. Circuits_Sexts',  'One SF1/SF2/SD1/SD2 circuit per arc'),
     ('11. Indiv_Powered',   'Individually powered magnets not in main arc circuits'),
     ('12. Higher_Multipoles','Thin octupoles and decapoles — family summary and complete element list'),
     ('13. Correctors_BPMs',  'Corrector/BPM family summary and combined cell-attribution list'),
+    ('14. Circuit_Overview', 'One row per shared or standalone circuit, with inter-beam distance ranges'),
 ]
 for s_name, desc in sheets_index:
     ws.cell(r, 1, s_name).font = xcfont(bold=True, c=C_BLUE); ws.cell(r, 1).border = XBORDER
@@ -1771,7 +1776,7 @@ def cat_row_vals(r_data):
         r_data.get('sfield [T]',    np.nan),
         r_data.get('betx_mean [m]', np.nan),
         r_data.get('bety_mean [m]', np.nan),
-        fam_circuit_str.get(fam, 'NOT DEFINED YET'),
+        fam_circuit_str.get(fam, 'NO CIRCUIT ASSIGNMENT'),
         fam_regions.get(fam, ''),
         r_data.get('comment', ''),
     ]
@@ -1873,7 +1878,7 @@ for reg in sorted(split_family['region'].unique(), key=reg_sort):
                 r_data.get('sfield [T]',    np.nan),
                 r_data.get('betx_mean [m]', np.nan),
                 r_data.get('bety_mean [m]', np.nan),
-                fam_circuit_str.get(fam, 'NOT DEFINED YET'),
+                fam_circuit_str.get(fam, 'NO CIRCUIT ASSIGNMENT'),
                 r_data.get('comment', ''),
             ]
             write_row(ws6, row, vals, rf=rf, fmts=FMT6)
@@ -1909,6 +1914,8 @@ FLAT_HDRS = {
     'closest_b2_element':   'B2 element\nname',
     'interbeam_horizontal': 'Centre horizontal\nseparation [m]',
     'interbeam_vertical':   'Centre vertical\nseparation [m]',
+    'interbeam_3d':         'Centre 3D\nseparation [m]',
+    'distance_to_b2_trajectory': 'Distance to B2\ntrajectory [m]',
     'b1_survey_X':          'B1 survey X\n[m]',
     'b1_survey_Y':          'B1 survey Y\n[m]',
     'b1_survey_Z':          'B1 survey Z\n[m]',
@@ -1916,7 +1923,8 @@ FLAT_HDRS = {
 NC7 = len(FLAT_HDRS)
 FMT7 = {6:FMT_F2, 7:FMT_F3, 8:FMT_F3, 9:FMT_F6, 10:FMT_F3, 11:FMT_F4,
         12:FMT_F6, 13:FMT_F3, 14:FMT_F4, 15:FMT_F2, 16:FMT_F2,
-        19:FMT_F3, 20:FMT_F3, 21:FMT_F3, 22:FMT_F3, 23:FMT_F3}
+        19:FMT_F3, 20:FMT_F3, 21:FMT_F3, 22:FMT_F3, 23:FMT_F3,
+        24:FMT_F3, 25:FMT_F3}
 title_row(ws7, 1, NC7, 'FCC-ee — All Magnets Element-by-Element (with Circuits)')
 write_hdr(ws7, 2, FLAT_HDRS)
 row = 3; prev_reg = None
@@ -1940,6 +1948,8 @@ for _, r_data in df_raw.sort_values('s').iterrows():
         r_data.get('closest_b2_element', ''),
         r_data.get('interbeam_horizontal', np.nan),
         r_data.get('interbeam_vertical', np.nan),
+        r_data.get('interbeam_3d', np.nan),
+        r_data.get('distance_to_b2_trajectory', np.nan),
         r_data.get('b1_survey_X', np.nan),
         r_data.get('b1_survey_Y', np.nan),
         r_data.get('b1_survey_Z', np.nan),
@@ -1947,7 +1957,7 @@ for _, r_data in df_raw.sort_values('s').iterrows():
     write_row(ws7, row, vals, rf=rf, fmts=FMT7); row += 1
 set_w(ws7, {'A':22,'B':22,'C':9,'D':30,'E':12,'F':9,'G':8,'H':8,'I':9,
             'J':9,'K':9,'L':9,'M':9,'N':9,'O':8,'P':8,'Q':35,
-            'R':24,'S':18,'T':18,'U':14,'V':14,'W':14})
+            'R':24,'S':18,'T':18,'U':16,'V':18,'W':14,'X':14,'Y':14})
 freeze_filter(ws7, 'A3', f'A2:{get_column_letter(NC7)}2')
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -2020,7 +2030,7 @@ QUAD_HDRS = {
 }
 NC9 = len(QUAD_HDRS)
 FMT9 = {8:FMT_F2, 9:FMT_F3, 10:FMT_F6, 11:FMT_F3, 12:FMT_F4, 13:FMT_F2, 14:FMT_F2}
-title_row(ws9, 1, NC9, 'FCC-ee — Arc Quadrupole Circuits  (focusing/defocusing, left/right half)')
+title_row(ws9, 1, NC9, 'FCC-ee — Arc+DS Quadrupole Circuits  (QF/QD, two consecutive halves)')
 write_hdr(ws9, 2, QUAD_HDRS)
 row = 3
 for cname, grp in df_quad_circuits.groupby('circuit', sort=False):
@@ -2055,7 +2065,6 @@ ws10.sheet_view.showGridLines = False
 SEXT_HDRS = {
     'circuit':      'Circuit',
     'family_label': 'Family\nLabel',
-    'side':         'Side',
     'new_name':     'New Name',
     'name':         'Old Name\n',
     'family':       'Family',
@@ -2070,32 +2079,30 @@ SEXT_HDRS = {
     'comment':      'Comment',
 }
 NC10 = len(SEXT_HDRS)
-FMT10 = {8:FMT_F2, 9:FMT_F3, 10:FMT_F6, 11:FMT_F3, 12:FMT_F4, 13:FMT_F2, 14:FMT_F2}
+FMT10 = {7:FMT_F2, 8:FMT_F3, 9:FMT_F6, 10:FMT_F3, 11:FMT_F4, 12:FMT_F2, 13:FMT_F2}
 title_row(ws10, 1, NC10,
-          'FCC-ee — Arc Sextupole Circuits  (SF1A/SF2A/SD1A/SD2A, left/right half)')
+          'FCC-ee — Arc Sextupole Circuits  (one SF1A/SF2A/SD1A/SD2A circuit per arc)')
 write_hdr(ws10, 2, SEXT_HDRS)
 row = 3
 for cname, grp in df_sext_circuits.groupby('circuit', sort=False):
     flab     = grp['family_label'].iloc[0]
-    side     = grp['side'].iloc[0]
     foc      = flab in ('sf1a', 'sf2a')
-    side_str = 'Left' if side == 'l' else 'Right'
     sec_hdr(ws10, row, NC10,
             f'── {cname}  |  {len(grp)} sextupoles  |  '
-            f'{"Focusing" if foc else "Defocusing"} ({flab.upper()})  |  {side_str}  |  '
+            f'{"Focusing" if foc else "Defocusing"} ({flab.upper()})  |  '
             f'k2 range: [{grp["k2"].min():.4f}, {grp["k2"].max():.4f}] m⁻³', bg=C_GOLD)
     row += 1
     for _, rd in grp.iterrows():
         write_row(ws10, row, [
-            cname, flab.upper(), side_str, rd['new_name'], rd['name'],
+            cname, flab.upper(), rd['new_name'], rd['name'],
             rd['family'], rd['region'], rd['s'], rd['length'],
             rd['k2'], rd['sgrad'], rd['sfield'], rd['betx'], rd['bety'],
             rd.get('comment',''),
         ], rf=C_LYELLOW, fmts=FMT10)
         row += 1
     row += 1
-set_w(ws10, {'A':30,'B':10,'C':7,'D':18,'E':18,'F':11,'G':9,
-             'H':9,'I':8,'J':9,'K':9,'L':9,'M':8,'N':8,'O':35})
+set_w(ws10, {'A':30,'B':10,'C':18,'D':18,'E':11,'F':9,
+             'G':9,'H':8,'I':9,'J':9,'K':9,'L':8,'M':8,'N':35})
 freeze_filter(ws10, 'A3', f'A2:{get_column_letter(NC10)}2')
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -2104,6 +2111,7 @@ freeze_filter(ws10, 'A3', f'A2:{get_column_letter(NC10)}2')
 ws11 = wb.create_sheet('Indiv_Powered')
 ws11.sheet_view.showGridLines = False
 INDIV_HDRS = {
+    'circuit':      'Standalone circuit',
     'new_name':     'New Name',
     'old_name':     'Old Name\n',
     'family':       'Family',
@@ -2118,11 +2126,16 @@ INDIV_HDRS = {
     'sfield':       'SextField\n[T]',
     'betx':         'βx [m]',
     'bety':         'βy [m]',
+    'closest_b2_element':   'B2 element',
+    'interbeam_horizontal': 'Horizontal separation [m]',
+    'interbeam_vertical':   'Vertical separation [m]',
+    'interbeam_3d':         '3D separation [m]',
     'comment':      'Comment',
 }
 NC11 = len(INDIV_HDRS)
-FMT11 = {6:FMT_F2, 7:FMT_F3, 8:FMT_F3, 9:FMT_F3, 10:FMT_F4,
-         11:FMT_F3, 12:FMT_F4, 13:FMT_F2, 14:FMT_F2}
+FMT11 = {7:FMT_F2, 8:FMT_F3, 9:FMT_F3, 10:FMT_F3, 11:FMT_F4,
+         12:FMT_F3, 13:FMT_F4, 14:FMT_F2, 15:FMT_F2,
+         17:FMT_F3, 18:FMT_F3, 19:FMT_F3}
 title_row(ws11, 1, NC11,
           'FCC-ee — Individually Powered Magnets (not in main arc circuits)')
 write_hdr(ws11, 2, INDIV_HDRS)
@@ -2140,17 +2153,22 @@ for label, df_ind, et in [
     rf = TYPE_FILL.get(et, C_LGREY)
     for _, rd in df_ind.sort_values('s').iterrows():
         write_row(ws11, row, [
-            rd.get('new_name',''), rd['name'], rd['family'], rd['element_type'],
+            f'STANDALONE::{rd["name"]}', rd.get('new_name',''), rd['name'],
+            rd['family'], rd['element_type'],
             rd.get('region',''), rd['s'], rd['length'],
             rd.get('bfield',  np.nan), rd.get('qgrad',  np.nan),
             rd.get('qfield',  np.nan), rd.get('sgrad',  np.nan),
             rd.get('sfield',  np.nan), rd.get('betx',   np.nan),
-            rd.get('bety',    np.nan), rd.get('comment',''),
+            rd.get('bety',    np.nan), rd.get('closest_b2_element', ''),
+            rd.get('interbeam_horizontal', np.nan),
+            rd.get('interbeam_vertical', np.nan),
+            rd.get('interbeam_3d', np.nan), rd.get('comment',''),
         ], rf=rf, fmts=FMT11)
         row += 1
     row += 1
-set_w(ws11, {'A':22,'B':22,'C':13,'D':12,'E':9,'F':9,'G':8,'H':8,'I':9,
-             'J':9,'K':9,'L':9,'M':8,'N':8,'O':35})
+set_w(ws11, {'A':30,'B':22,'C':22,'D':13,'E':12,'F':9,'G':9,'H':8,'I':8,
+             'J':9,'K':9,'L':9,'M':9,'N':8,'O':8,'P':22,'Q':16,'R':16,
+             'S':16,'T':35})
 freeze_filter(ws11, 'A3', f'A2:{get_column_letter(NC11)}2')
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -2412,6 +2430,73 @@ ws13.freeze_panes = 'A4'
 ws13.auto_filter.ref = (
     f'A{detail_header_row_13}:{get_column_letter(NC13D)}{max(detail_header_row_13, row - 1)}'
 )
+
+# ══════════════════════════════════════════════════════════════════════════════
+# SHEET 14 — CIRCUIT OVERVIEW
+# ══════════════════════════════════════════════════════════════════════════════
+ws14 = wb.create_sheet('Circuit_Overview')
+ws14.sheet_view.showGridLines = False
+CIRCUIT_OVERVIEW_HDRS = {
+    'kind':          'Circuit kind',
+    'circuit':       'Circuit',
+    'families':      'Families',
+    'element_types': 'Element types',
+    'regions':       'Regions',
+    'count':         'Elements',
+    'first_element': 'First element',
+    'last_element':  'Last element',
+    's_start':       's start [m]',
+    's_end':         's end [m]',
+    'h_min':         'Horizontal sep. min [m]',
+    'h_max':         'Horizontal sep. max [m]',
+    'v_min':         'Vertical sep. min [m]',
+    'v_max':         'Vertical sep. max [m]',
+    'd3_min':        '3D sep. min [m]',
+    'd3_max':        '3D sep. max [m]',
+}
+NC14 = len(CIRCUIT_OVERVIEW_HDRS)
+FMT14 = {6:FMT_INT, 9:FMT_F2, 10:FMT_F2, 11:FMT_F3, 12:FMT_F3,
+         13:FMT_F3, 14:FMT_F3, 15:FMT_F3, 16:FMT_F3}
+title_row(ws14, 1, NC14, 'FCC-ee — Circuit Overview and Inter-beam Separations')
+write_hdr(ws14, 2, CIRCUIT_OVERVIEW_HDRS)
+
+circuit_source = df_raw[df_raw['circuit'] != 'NO CIRCUIT ASSIGNMENT'].copy()
+overview_rows = []
+for circuit_name, group in circuit_source.groupby('circuit', sort=False):
+    group = group.sort_values('s')
+    is_standalone = str(circuit_name).startswith('STANDALONE::')
+    overview_rows.append({
+        'kind': 'Standalone' if is_standalone else 'Shared',
+        'circuit': circuit_name,
+        'families': ', '.join(sorted(group['family'].astype(str).unique())),
+        'element_types': ', '.join(sorted(group['element_type'].astype(str).unique())),
+        'regions': ', '.join(sorted(group['region'].astype(str).unique())),
+        'count': len(group),
+        'first_element': group.iloc[0]['name'],
+        'last_element': group.iloc[-1]['name'],
+        's_start': group['s'].min(),
+        's_end': group['s'].max(),
+        'h_min': group['interbeam_horizontal'].min(),
+        'h_max': group['interbeam_horizontal'].max(),
+        'v_min': group['interbeam_vertical'].min(),
+        'v_max': group['interbeam_vertical'].max(),
+        'd3_min': group['interbeam_3d'].min(),
+        'd3_max': group['interbeam_3d'].max(),
+    })
+
+row = 3
+for record in sorted(overview_rows, key=lambda item: (item['kind'] != 'Shared', item['s_start'])):
+    write_row(
+        ws14, row, [record[key] for key in CIRCUIT_OVERVIEW_HDRS],
+        rf=C_LGREEN if record['kind'] == 'Shared' else C_LYELLOW,
+        fmts=FMT14,
+    )
+    row += 1
+set_w(ws14, {
+    'A':12, 'B':34, 'C':24, 'D':16, 'E':24, 'F':10, 'G':22, 'H':22,
+    'I':12, 'J':12, 'K':18, 'L':18, 'M':18, 'N':18, 'O':16, 'P':16,
+})
+freeze_filter(ws14, 'A3', f'A2:{get_column_letter(NC14)}2')
 
 # ══════════════════════════════════════════════════════════════════════════════
 # SAVE
