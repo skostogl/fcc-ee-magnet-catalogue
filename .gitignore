@@ -9,3 +9,7 @@ acc-models-fcc-ee/
 #FCC_Magnet_Report_*.xlsx
 catalogues/
 #plots/
+catalogues_B2/
+
+# Excel lock files
+~$*

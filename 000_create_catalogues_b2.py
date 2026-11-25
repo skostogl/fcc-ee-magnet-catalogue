@@ -26,7 +26,10 @@ VERSION_FILE = PROJECT_DIR / 'acc-models-fcc-ee' / 'VERSION'
 
 available_energies = sorted(
     p.name for p in LATTICE_ROOT.iterdir()
-    if p.is_dir() and (p / f'fccee_{p.name}.json').exists()
+    if p.is_dir() and (
+        (p / f'fccee_{p.name}_beam_2_electrons.json').exists()
+        or (p / f'fccee_{p.name}.json').exists()
+    )
 )
 
 
@@ -174,6 +177,8 @@ ARC_QUAD_MAP = {
 }
 
 ARC_SEXT_MAP = {
+    'sf3a': 'MSF', 'sf4a': 'MSF', 'sd3a': 'MSD', 'sd4a': 'MSD',  # LCC_108: 8 arc families
+    'ssxt': 'MSXT',  # LCC_108: extra arc sextupole (single ring-wide knob kssxt); type name is a placeholder
     'sf2a': 'MSF', 'sf1a': 'MSF', 'sf1b': 'MSF', 'sf2b': 'MSF', 'sd1a': 'MSD', 'sd1b': 'MSD', 'sd2a': 'MSD','sd2b': 'MSD',
     'sf1c': 'MSF', 'sf1d': 'MSF', 'sf1f': 'MSF', 'sf1i': 'MSF', 'sd1c': 'MSD', 'sd1d': 'MSD', 'sd1f': 'MSD','sd1i': 'MSD',
     'sf2c': 'MSF', 'sf2d': 'MSF', 'sf2f': 'MSF', 'sf2i': 'MSF', 'sd2c': 'MSD', 'sd2d': 'MSD', 'sd2f': 'MSD','sd2i': 'MSD',
@@ -309,8 +314,13 @@ def get_arc_data(arc_label):
 
 def find_central_quad(quads, s0, s1):
     s_mid = circular_midpoint(s0, s1, circumference)
-    mqfbs = [(n, s) for n, s in quads if n.startswith('qf3a')]
-    return min(mqfbs, key=lambda x: circular_dist(x[1], s_mid, circumference))
+    # LCC_107 has a dedicated MQFB ('qf3a') at the arc centre; from LCC_108 on
+    # it is gone and the arc only has qf2a/qd1a, so fall back to the nearest QF.
+    candidates = ([(n, s) for n, s in quads if n.startswith('qf3a')]
+                  or [(n, s) for n, s in quads if n.startswith('qf')])
+    if not candidates:
+        raise ValueError(f'No focusing quadrupole found between s={s0:.1f} and s={s1:.1f}')
+    return min(candidates, key=lambda x: circular_dist(x[1], s_mid, circumference))
 
 # ── Install midpoint markers ───────────────────────────────────────────────────
 marker_pos = {name: float(s) for name, s, et in zip(tab.name, tab.s, tab.element_type)
@@ -820,7 +830,9 @@ def get_comment(family, element_type):
             if f[-1] in ('L','R') and not f.startswith(('QY','QX')): return 'Experimental insertion - CCS quadrupole'
         if any(f.startswith(p) for p in ('QF0','QD0')) and f[-1] in ('C','D','F','I','J'): return 'Technical insertions - dedicated quadrupole in the transition cell between arc and DS'
     elif element_type == 'Sextupole':
-        if f in {'SF1A','SF2A','SD1A','SD2A'}:            return 'Main sextupole'
+        if f in {'SF1A','SF2A','SF3A','SF4A',
+                 'SD1A','SD2A','SD3A','SD4A'}:            return 'Main sextupole'
+        if f == 'SSXT':                                   return 'Arc sextupole (SSXT)'
         if f.startswith(('SF3M','SD3M')):                 return 'Experimental insertion - sextupole in matching section'
         if f.startswith('SCRAB'):                         return 'Experimental insertion - crab sextupole'
         if f.startswith(('SFX','SDY','SDM','SFM')):       return 'Experimental insertion - sextupole near IP'
@@ -1374,9 +1386,12 @@ print(f'Quadrupole circuit catalogue saved to {quad_circuit_file}')
 
 # ── Sextupole circuits ────────────────────────────────────────────────────────
 arc_sext_families_map = {
-    'SF1A': 'sf1a', 'SF2A': 'sf2a', 'SD1A': 'sd1a', 'SD2A': 'sd2a',
+    'SF1A': 'sf1a', 'SF2A': 'sf2a', 'SF3A': 'sf3a', 'SF4A': 'sf4a',
+    'SD1A': 'sd1a', 'SD2A': 'sd2a', 'SD3A': 'sd3a', 'SD4A': 'sd4a',
+    'SSXT': 'ssxt',
 }
-arc_sext_focusing   = {'SF1A', 'SF2A'}
+arc_sext_focusing   = {'SF1A', 'SF2A', 'SF3A', 'SF4A'}
+arc_sext_defocusing = {'SD1A', 'SD2A', 'SD3A', 'SD4A'}
 
 sext_circuit_rows = []
 for arc in arc_regions_ordered:
@@ -1402,7 +1417,9 @@ with open(sext_circuit_file, 'w') as f:
 for arc in arc_regions_ordered:
     _, ip1, ip2 = arc.split('_')
     for family, fam_label in arc_sext_families_map.items():
-        pol_str = 'focusing' if family in arc_sext_focusing else 'defocusing'
+        pol_str = ('focusing' if family in arc_sext_focusing
+                   else 'defocusing' if family in arc_sext_defocusing
+                   else 'SSXT')
         circuit_name = f'CIRCUIT_{ip1}_{ip2}_{fam_label}'
         df_c = df_sext_circuits[df_sext_circuits['circuit'] == circuit_name]
         with open(sext_circuit_file, 'a') as f:
@@ -2087,15 +2104,16 @@ SEXT_HDRS = {
 NC10 = len(SEXT_HDRS)
 FMT10 = {7:FMT_F2, 8:FMT_F3, 9:FMT_F6, 10:FMT_F3, 11:FMT_F4, 12:FMT_F2, 13:FMT_F2}
 title_row(ws10, 1, NC10,
-          'FCC-ee — Arc Sextupole Circuits  (one SF1A/SF2A/SD1A/SD2A circuit per arc)')
+          'FCC-ee — Arc Sextupole Circuits  (one SF1A-SF4A / SD1A-SD4A / SSXT circuit per arc)')
 write_hdr(ws10, 2, SEXT_HDRS)
 row = 3
 for cname, grp in df_sext_circuits.groupby('circuit', sort=False):
     flab     = grp['family_label'].iloc[0]
-    foc      = flab in ('sf1a', 'sf2a')
+    pol      = ('Focusing' if flab.startswith('sf')
+                else 'Defocusing' if flab.startswith('sd') else 'SSXT')
     sec_hdr(ws10, row, NC10,
             f'── {cname}  |  {len(grp)} sextupoles  |  '
-            f'{"Focusing" if foc else "Defocusing"} ({flab.upper()})  |  '
+            f'{pol} ({flab.upper()})  |  '
             f'k2 range: [{grp["k2"].min():.4f}, {grp["k2"].max():.4f}] m⁻³', bg=C_GOLD)
     row += 1
     for _, rd in grp.iterrows():
