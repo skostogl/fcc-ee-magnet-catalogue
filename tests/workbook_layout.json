@@ -1,0 +1,299 @@
+{
+ "Summary_All": {
+  "main": [
+   "New Name (type)",
+   "Family",
+   "Element Type",
+   "Count (#)",
+   "Length [m]",
+   "Angle [rad]",
+   "B-field [T]",
+   "k1 [1/m\u00b2]",
+   "Gradient [T/m]",
+   "Field@35mm [T]",
+   "k2 [1/m\u00b3]",
+   "Sext Grad [T/m\u00b2]",
+   "Sext Field [T]",
+   "\u03b2x mean [m]",
+   "\u03b2y mean [m]",
+   "Circuits",
+   "Regions",
+   "Description",
+   "Comment"
+  ]
+ },
+ "Summary_Dipoles": {
+  "main": [
+   "New Name (type)",
+   "Family",
+   "Element Type",
+   "Count (#)",
+   "Length [m]",
+   "Angle [rad]",
+   "B-field [T]",
+   "k1 [1/m\u00b2]",
+   "Gradient [T/m]",
+   "Field@35mm [T]",
+   "k2 [1/m\u00b3]",
+   "Sext Grad [T/m\u00b2]",
+   "Sext Field [T]",
+   "\u03b2x mean [m]",
+   "\u03b2y mean [m]",
+   "Circuits",
+   "Regions",
+   "Description",
+   "Comment"
+  ]
+ },
+ "Summary_Quads": {
+  "main": [
+   "New Name (type)",
+   "Family",
+   "Element Type",
+   "Count (#)",
+   "Length [m]",
+   "Angle [rad]",
+   "B-field [T]",
+   "k1 [1/m\u00b2]",
+   "Gradient [T/m]",
+   "Field@35mm [T]",
+   "k2 [1/m\u00b3]",
+   "Sext Grad [T/m\u00b2]",
+   "Sext Field [T]",
+   "\u03b2x mean [m]",
+   "\u03b2y mean [m]",
+   "Circuits",
+   "Regions",
+   "Description",
+   "Comment"
+  ]
+ },
+ "Summary_Sexts": {
+  "main": [
+   "New Name (type)",
+   "Family",
+   "Element Type",
+   "Count (#)",
+   "Length [m]",
+   "Angle [rad]",
+   "B-field [T]",
+   "k1 [1/m\u00b2]",
+   "Gradient [T/m]",
+   "Field@35mm [T]",
+   "k2 [1/m\u00b3]",
+   "Sext Grad [T/m\u00b2]",
+   "Sext Field [T]",
+   "\u03b2x mean [m]",
+   "\u03b2y mean [m]",
+   "Circuits",
+   "Regions",
+   "Description",
+   "Comment"
+  ]
+ },
+ "By_Region": {
+  "main": [
+   "Region",
+   "New Name (type)",
+   "Family",
+   "Type",
+   "Count",
+   "Length [m]",
+   "B-field [T]",
+   "Gradient [T/m]",
+   "Field@35mm [T]",
+   "Sext Grad [T/m\u00b2]",
+   "Sext Field [T]",
+   "\u03b2x mean [m]",
+   "\u03b2y mean [m]",
+   "Circuits",
+   "Description",
+   "Comment"
+  ]
+ },
+ "Elements_Flat": {
+  "main": [
+   "New Name (scheme 3)",
+   "Old Name",
+   "Region",
+   "Circuit",
+   "Additional circuit",
+   "Type",
+   "B1 s [m]",
+   "Length [m]",
+   "B-field [T]",
+   "k1 [1/m\u00b2]",
+   "Gradient [T/m]",
+   "Field@35mm [T]",
+   "k2 [1/m\u00b3]",
+   "SextGrad [T/m\u00b2]",
+   "SextField [T]",
+   "\u03b2x [m]",
+   "\u03b2y [m]",
+   "Description",
+   "B2 element name",
+   "Centre horizontal separation [m]",
+   "Centre vertical separation [m]",
+   "Centre 3D separation [m]",
+   "Distance to B2 trajectory [m]",
+   "B1 survey X [m]",
+   "B1 survey Y [m]",
+   "B1 survey Z [m]",
+   "Comment"
+  ]
+ },
+ "Circuits_Dipoles": {
+  "main": [
+   "Circuit",
+   "Arc Sector",
+   "New Name",
+   "Old Name",
+   "Family",
+   "Region",
+   "s [m]",
+   "Length [m]",
+   "Angle [rad]",
+   "B-field [T]",
+   "\u03b2x [m]",
+   "\u03b2y [m]",
+   "Additional circuit",
+   "Description",
+   "Comment"
+  ]
+ },
+ "Circuits_Quads": {
+  "main": [
+   "Circuit",
+   "Polarity",
+   "Side",
+   "New Name",
+   "Old Name",
+   "Family",
+   "Region",
+   "s [m]",
+   "Length [m]",
+   "k1 [1/m\u00b2]",
+   "Gradient [T/m]",
+   "Field@35mm [T]",
+   "\u03b2x [m]",
+   "\u03b2y [m]",
+   "Additional circuit",
+   "Description",
+   "Comment"
+  ]
+ },
+ "Circuits_Sexts": {
+  "main": [
+   "Circuit",
+   "Family Label",
+   "New Name",
+   "Old Name",
+   "Family",
+   "Region",
+   "s [m]",
+   "Length [m]",
+   "k2 [1/m\u00b3]",
+   "Sext Grad [T/m\u00b2]",
+   "SextField [T]",
+   "\u03b2x [m]",
+   "\u03b2y [m]",
+   "Additional circuit",
+   "Description",
+   "Comment"
+  ]
+ },
+ "Indiv_Powered": {
+  "main": [
+   "Standalone circuit",
+   "New Name",
+   "Old Name",
+   "Family",
+   "Type",
+   "Region",
+   "s [m]",
+   "Length [m]",
+   "B-field [T]",
+   "Gradient [T/m]",
+   "Field@35mm [T]",
+   "SextGrad [T/m\u00b2]",
+   "SextField [T]",
+   "\u03b2x [m]",
+   "\u03b2y [m]",
+   "B2 element",
+   "Horizontal separation [m]",
+   "Vertical separation [m]",
+   "3D separation [m]",
+   "Additional circuit",
+   "Description",
+   "Comment"
+  ]
+ },
+ "Higher_Multipoles": {
+  "summary": [
+   "Family",
+   "Multipole Type",
+   "Count",
+   "k3L [1/m\u00b3]",
+   "k4L [1/m\u2074]",
+   "Length [m]"
+  ],
+  "elements": [
+   "New Name (scheme 3)",
+   "Old Name",
+   "Family",
+   "Multipole Type",
+   "Region",
+   "s [m]",
+   "Length [m]",
+   "k3L [1/m\u00b3]",
+   "k4L [1/m\u2074]"
+  ]
+ },
+ "Correctors_BPMs": {
+  "summary": [
+   "Scope",
+   "Region",
+   "BPMs",
+   "Horizontal Correctors",
+   "Vertical Correctors",
+   "Total Devices"
+  ],
+  "elements": [
+   "New Name (scheme 3)",
+   "Old Name",
+   "Family",
+   "Type",
+   "Region",
+   "s [m]",
+   "Length [m]",
+   "Cell",
+   "Side",
+   "Sector",
+   "Associated Quadrupole",
+   "Distance to Quad [m]",
+   "Circuit",
+   "k0L [rad]",
+   "k0sL [rad]"
+  ]
+ },
+ "Circuit_Overview": {
+  "main": [
+   "Circuit kind",
+   "Circuit",
+   "Families",
+   "Element types",
+   "Regions",
+   "Elements",
+   "First element",
+   "Last element",
+   "s start [m]",
+   "s end [m]",
+   "Horizontal sep. min [m]",
+   "Horizontal sep. max [m]",
+   "Vertical sep. min [m]",
+   "Vertical sep. max [m]",
+   "3D sep. min [m]",
+   "3D sep. max [m]"
+  ]
+ }
+}

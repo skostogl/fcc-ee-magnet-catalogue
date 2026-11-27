@@ -1,0 +1,268 @@
+# Descriptions: one sentence per magnet family.
+#
+# Each rule is {element_type, match, text}. `match` is a regex applied to the
+# UPPERCASED family name with re.search: anchor with ^ for a prefix test and $
+# for a suffix test.
+#
+# ORDER MATTERS. Rules are tried top to bottom and the FIRST MATCH WINS, so a
+# specific rule must sit above any more general rule that would also match it.
+# `^MBD0(?=.*RF)` has to come before `^MBD`; the other way round the general
+# rule claims every MBD family and the specific one can never fire. That is not
+# hypothetical -- it is how every RF and injection dipole came to be described
+# as "Main dipole" in the catalogue that preceded this one. The test suite
+# reports any rule an earlier one makes unreachable.
+#
+# A family matching no rule gets no description and is listed as undescribed in
+# the coverage report. Do not invent one to make the report look clean.
+#
+#
+# FAMILY GROUPS
+# -------------
+# `{name}` in a `match` expands to `(?:A|B|C)` -- the alternation of that
+# group's families, exactly as it used to be written out by hand.
+#
+# This exists because four rules shared the same 28-family alternation, 129
+# characters long, differing only in the suffix that says which insertion the
+# magnet sits in. Adding one quadrupole number meant making the identical edit
+# in four places. Now it is one line in `matching_quad_numbers`.
+#
+# The insertion suffixes are groups for the same reason: which letters mean
+# which insertion is a property of the naming scheme, and belongs in one place
+# rather than being spelled into each rule.
+
+groups:
+
+  # Quadrupole numbers that appear in the matching sections of every insertion.
+  # The insertion is told apart by the SUFFIX, not by the number, which is why
+  # one list serves all four rules below.
+  matching_quad_numbers:
+  - QF1
+  - QD2
+  - QF3
+  - QD4
+  - QF5
+  - QD6
+  - QF7
+  - QD8
+  - QF9
+  - QD10
+  - QF11
+  - QD12
+  - QF13
+  - QD14
+  - QF15
+  - QD16
+  - QF17
+  - QD18
+  - QD20
+  - QF19
+  - QD11
+  - QD3
+  - QD7
+  - QD9
+  - QF2
+  - QF8
+  - QF10
+  - QF12
+
+  # Which trailing letters identify which insertion. ADD A NEW INSERTION HERE
+  # and give it its own rule below; a letter with no group gets no description.
+  insertion_suffix_rf: [F, FA, FB]
+  insertion_suffix_coll_diag: [C, D]
+  insertion_suffix_injection: [I, J]
+  insertion_suffix_experimental: [L, R]
+
+  # Sextupole numbers used in the insertion matching sections, by the same
+  # suffix logic as the quadrupoles.
+  rf_sextupole_numbers: [SF3, SD3, SF4]
+
+  # Transition cell between arc and DS: the suffix is a side pair, not a single
+  # letter.
+  transition_cell_suffixes: [FL, FR, BL, BR, CL, CR, DL, DR, IL, IR]
+  transition_sextupole_numbers: [SF1, SF2, SD1, SD2]
+
+  # Experimental insertion hardware, named family by family.
+  final_doublet_quads:
+  - QF1AL
+  - QF1AR
+  - QF1BL
+  - QF1BR
+  - QF1CL
+  - QF1CR
+  - QF1DL
+  - QF1DR
+  - QD0AL
+  - QD0AR
+  - QD0BL
+  - QD0BR
+  - QD0CL
+  - QD0CR
+  experimental_matching_quads:
+  - QF0M
+  - QD0M
+  - QF1M
+  - QD2M
+  - QF3M
+  - QD4M
+  - QF5M
+  - QD6M
+  - QD8M
+  - QF9M
+  - QD10M
+  experimental_dipoles_outer: [B5L, B5RA, B5RB, B6L, B6R, B7L, B7RA, B7RB]
+  experimental_dipoles_inner:
+  - B0AL
+  - B0BL
+  - B0CL
+  - B0DL
+  - B1LB
+  - B3L
+  - B4LA
+  - B4LB
+  - B4LC
+  - B1RA
+  - B1RB
+  - B1RC
+  - B1RD
+  - B1RE
+  - B3R
+  - B4RA
+  - B4RB
+  near_ip_sextupoles: [SFX, SDY, SDM, SFM]
+  main_quadrupoles: [QD1A, QD1AM, QF2A]
+  main_sextupoles: [SF1A, SF2A, SF3A, SF4A, SD1A, SD2A, SD3A, SD4A]
+
+rules:
+
+  # ────────────────────────────────────────────────────────────────────────
+  # Dipoles. Most specific first: the generic ^MBD rule at the end would
+  # otherwise claim every MBD family.
+  # ────────────────────────────────────────────────────────────────────────
+
+  - element_type: RBend
+    match: '^MBD0(?=.*RF)'
+    text: RF insertion - adjusted angle dipole
+  # Carries the SAME text as the DI0/DI1/DI2 rule further down, by the
+  # maintainer's decision of 2026-11-24.
+  #
+  # DO NOT MERGE THE TWO RULES, and do not join them with a YAML anchor.
+  # The duplicated text is deliberate: these are two distinct families of
+  # hardware that happen to be described identically today, and keeping
+  # them separate means either can be reworded without touching the other.
+  - element_type: RBend
+    match: '^MBD(?=.*_INJ)'
+    text: Injection insertion - injection dipole
+  # CAUTION, and there is a test for it. This rule selects by FAMILY NAME.
+  # On LCC_107.0.3 it happens to catch exactly the same 18 magnets that
+  # circuits.yaml flags as possible septa BY POSITION -- but the two are
+  # different mechanisms. A future lattice could name a dipole MBD4L_RF
+  # outside the first DS cells; it would get this description without
+  # being flagged. The positional rule is the authoritative one.
+  - element_type: RBend
+    match: '^MBD(?=.*_RF)'
+    text: RF insertion - separation dipole (future septa?)
+  - element_type: RBend
+    match: '^MBD'
+    text: Main dipole
+  - element_type: RBend
+    match: '^DF1'
+    text: Experimental insertion - dispersion suppressor dipole
+  - element_type: RBend
+    match: '^DS1(?!.*RF)'
+    text: Technical insertion (collimation/diagnostics/injection) - dispersion suppressor dipole
+  - element_type: RBend
+    match: '^DS(?=.*RF)'
+    text: RF insertion - dispersion suppressor dipole
+  - element_type: RBend
+    match: '^DOG(?=.*RF)'
+    text: RF insertion - dogleg dipole
+  - element_type: RBend
+    match: '^DOG(?=.*COLL)'
+    text: Collimation insertion - dogleg dipole
+  - element_type: RBend
+    match: '^DOG(?=.*DIAG)'
+    text: Diagnostics insertion - dogleg dipole
+  - element_type: RBend
+    match: '^VSEI'
+    text: Technical insertion - vertical separation dipole
+  - element_type: RBend
+    match: '^DI[012]'
+    text: Injection insertion - injection dipole
+  - element_type: RBend
+    match: '^{experimental_dipoles_outer}$'
+    text: Experimental insertions - dipole
+  - element_type: RBend
+    match: '^{experimental_dipoles_inner}$'
+    text: Experimental insertions - dipole
+
+  # ────────────────────────────────────────────────────────────────────────
+  # Quadrupoles
+  # ────────────────────────────────────────────────────────────────────────
+
+  - element_type: Quadrupole
+    match: '^{main_quadrupoles}$'
+    text: Main quadrupole
+  - element_type: Quadrupole
+    match: '^{experimental_matching_quads}'
+    text: Experimental insertion - matching quadrupole
+  - element_type: Quadrupole
+    match: '^{final_doublet_quads}$'
+    text: Experimental insertion - final doublet quadrupole
+  - element_type: Quadrupole
+    match: '^(?:QY|QX)'
+    text: Experimental insertion - final focus (outer) quadrupole
+
+  # The four insertion matching rules. Same family list, told apart
+  # only by the suffix -- which is the whole reason the list is a group.
+
+  - element_type: Quadrupole
+    match: '^{matching_quad_numbers}.*{insertion_suffix_rf}$'
+    text: RF insertion - matching quadrupole
+  - element_type: Quadrupole
+    match: '^{matching_quad_numbers}.*{insertion_suffix_coll_diag}$'
+    text: Collimation/diagnostics/injection insertion - matching quadrupole
+  - element_type: Quadrupole
+    match: '^{matching_quad_numbers}.*{insertion_suffix_injection}$'
+    text: Injection insertion - matching quadrupole
+  - element_type: Quadrupole
+    match: '^{matching_quad_numbers}.*{insertion_suffix_experimental}$'
+    text: Experimental insertion - CCS quadrupole
+  - element_type: Quadrupole
+    match: '^(?:QF0|QD0).*[CDFIJ]$'
+    text: Technical insertions - dedicated quadrupole in the transition cell between arc and DS
+
+  # ────────────────────────────────────────────────────────────────────────
+  # Sextupoles
+  # ────────────────────────────────────────────────────────────────────────
+
+  - element_type: Sextupole
+    match: '^{main_sextupoles}$'
+    text: Main sextupole
+  - element_type: Sextupole
+    match: '^(?:SSXT)$'
+    text: Arc sextupole (SSXT)
+  - element_type: Sextupole
+    match: '^(?:SF3M|SD3M)'
+    text: Experimental insertion - sextupole in matching section
+  - element_type: Sextupole
+    match: '^SCRAB'
+    text: Experimental insertion - crab sextupole
+  - element_type: Sextupole
+    match: '^{near_ip_sextupoles}'
+    text: Experimental insertion - sextupole near IP
+  - element_type: Sextupole
+    match: '^{transition_sextupole_numbers}.*{transition_cell_suffixes}$'
+    text: Technical/Experimental insertions - dedicated sextupole in the transition cell between arc and DS
+
+  # Same three numbers, three insertions. The leading lookahead is what
+  # distinguishes them, so these cannot use the suffix groups above.
+
+  - element_type: Sextupole
+    match: '^(?=.*F.{0,2}$){rf_sextupole_numbers}.*[LR]$'
+    text: RF insertion - sextupole
+  - element_type: Sextupole
+    match: '^(?=.*[CD]){rf_sextupole_numbers}.*[LR]$'
+    text: Coll/diag insertion - sextupole
+  - element_type: Sextupole
+    match: '^(?=.*[IJ]){rf_sextupole_numbers}.*[LR]$'
+    text: Injection insertion - sextupole

@@ -1,0 +1,46 @@
+# Machine constants: radii, survey conventions, tolerances and margins.
+#
+# Units are SI (metres, radians, tesla) unless a key says otherwise.
+#
+# margins.region_boundary shifts an s-based region limit into the
+# adjacent drift. The catalogue does not use it: it assigns regions by element
+# order, which has no ties and needs no tolerance. margins.max_allowed
+# records the measured headroom at the qd1am markers on LCC_107.0.3, which any
+# s-based consumer choosing a margin must stay below.
+
+reference_radius: 0.035
+survey:
+  origin: ipa
+  # Beam 1 starts at +theta0; beam 2 circulates the other way and starts at
+  # pi - theta0. Taken from acc-models generate_models/009_check_survey_ips.py,
+  # which surveys beam 1 with theta0 and beam 2 with np.pi - theta0. One value
+  # is stored, not two, so the two cannot drift apart.
+  theta0: 0.015
+  beam_2_mirrored: true
+magnet_types:
+- Quadrupole
+- RBend
+- Sextupole
+multipole_zero: 1.0e-15
+tolerances:
+  legacy_region_eps: 1.0e-09
+  segment_s: 1.0e-06
+  same_girder_max_distance: 3.0
+# Boundary margin. NOT USED BY THE CATALOGUE, and not needed by it.
+#
+# The margin exists only to keep an s-based region limit away from a magnet
+# edge, so that a consumer comparing positions cannot land on a tie. The
+# catalogue assigns regions by element ORDER, where no tie can arise and
+# no tolerance is involved, so the margin buys it nothing.
+#
+# It is kept here as a recorded recommendation for anyone who still assigns by
+# s -- see acc-models 001b_insert_markers.py -- with the measured upper
+# bound. The better advice for such a consumer is to switch to order-based
+# assignment rather than to tune a margin.
+margins:
+  used_by_catalogue: false
+  region_boundary: 0.1
+  max_allowed: 0.15
+trim:
+  relative_tolerance: 0.001
+  reference_family: MBD

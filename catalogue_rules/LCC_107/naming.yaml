@@ -1,0 +1,274 @@
+# Naming: cell numbering and the type code of each magnet family.
+#
+# The *_types lists are ordered and the first match wins. Within a list, the
+# entries are grouped by family for readability. The one ordering rule that
+# matters: a rule whose prefix extends another must come BEFORE it, so that a
+# shorter prefix never shadows a longer one (qd4m before qd4, qy1a before qy1,
+# qx0a before qx0). This reproduces the longest-prefix lookup used before these
+# rules became data. Prefixes that do not extend one another can sit in any
+# order.
+#
+# Key names say what a list IS, not where its magnets happen to sit:
+# quadrupole_types and sextupole_types cover the arc, the DS and the insertions
+# alike, while insertion_dipole_types really is insertion-only.
+#
+# arc_split_quad_polarity says where an arc is cut into its R and L halves: at
+# the main quadrupole of that polarity nearest the arc centre. It names a
+# polarity rather than a family on purpose -- the families come from
+# circuits.yaml, so a lattice that renames or drops one needs no edit here.
+#
+# A family with no rule here is named NOT YET DEFINED and reported in the
+# coverage report. Do not invent type codes -- they are owned by the
+# naming-scheme owner. How many magnets this affects is a property of the
+# lattice, so read it off the validation report rather than from a number
+# written here: a count in this comment would be right for the version it was
+# taken on and quietly wrong for every other one.
+
+cells:
+  insertion_first: 1
+  ds_offset: 100
+  arc_offset: 200
+cell_numbering_types:
+- Marker
+- Multipole
+- Quadrupole
+- RBend
+- Sextupole
+device_prefixes_to_skip:
+- hcor_
+- vcor_
+- bpm_
+arc_split_quad_polarity: qf
+undefined_type: NOT YET DEFINED
+dipoles:
+  prefixes:
+  - mbd
+  default_letter: A
+  letter_choices: abc
+  type: MB
+crab_sextupoles:
+  prefixes:
+  - scrabl
+  - scrabr
+  - scabl
+  - scabr
+  type: MSC
+  letters:
+    0: A
+    1: B
+    2: C
+    3: D
+
+# =============================================================================
+quadrupole_types:
+# =============================================================================
+
+# --- Arc-type quadrupoles: MQD / MQFA / MQFB ---------------------------------
+# suffix a
+- {prefix: qd1a,  type: MQD}
+- {prefix: qf2a,  type: MQFA}
+- {prefix: qf3a,  type: MQFB}
+# suffix i
+- {prefix: qd0i,  type: MQD}
+- {prefix: qf0i,  type: MQFA}
+- {prefix: qf1i,  type: MQFA}
+- {prefix: qd2i,  type: MQD}
+- {prefix: qf3i,  type: MQFA}
+# suffix j
+- {prefix: qd0j,  type: MQD}
+- {prefix: qf0j,  type: MQFA}
+- {prefix: qf1j,  type: MQFA}
+- {prefix: qd2j,  type: MQD}
+- {prefix: qf3j,  type: MQFA}
+# suffix c
+- {prefix: qf0c,  type: MQFA}
+- {prefix: qd2c,  type: MQD}
+- {prefix: qf3c,  type: MQFA}
+
+# --- MQM: m-suffix quadrupoles, MQMD / MQMF ----------------------------------
+# Must stay ABOVE the numbered MQE block (qd4m before qd4, qf5m before qf5).
+- {prefix: qd0m,  type: MQMD}
+- {prefix: qf0m,  type: MQMF}
+- {prefix: qf1m,  type: MQMF}
+- {prefix: qd2m,  type: MQMD}
+- {prefix: qf3m,  type: MQMF}
+- {prefix: qd4m,  type: MQMD}
+- {prefix: qf5m,  type: MQMF}
+- {prefix: qd6m,  type: MQMD}
+- {prefix: qd8m,  type: MQMD}
+- {prefix: qf9m,  type: MQMF}
+- {prefix: qd10m, type: MQMD}
+
+# --- Lettered MQE: qf1[a-d] -> MQE[A-D], qd0[a-c] -> MQED[A-C] ---------------
+- {prefix: qf1a,  type: MQEA}
+- {prefix: qf1b,  type: MQEB}
+- {prefix: qf1c,  type: MQEC}
+- {prefix: qf1d,  type: MQED}
+- {prefix: qd0a,  type: MQEDA}
+- {prefix: qd0b,  type: MQEDB}
+- {prefix: qd0c,  type: MQEDC}
+
+# --- MQY: MQYA-MQYD ----------------------------------------------------------
+# Two spellings map to the same types; the lettered ones must come first
+# (qy1a before qy1).
+- {prefix: qy1a,  type: MQYA}
+- {prefix: qy1b,  type: MQYB}
+- {prefix: qy1c,  type: MQYC}
+- {prefix: qy1d,  type: MQYD}
+- {prefix: qy1,   type: MQYA}
+- {prefix: qy2,   type: MQYB}
+- {prefix: qy3,   type: MQYC}
+- {prefix: qy4,   type: MQYD}
+
+# --- MQX: MQXA-MQXC ----------------------------------------------------------
+# Same pattern: lettered first (qx0a before qx0).
+- {prefix: qx0a,  type: MQXA}
+- {prefix: qx0b,  type: MQXB}
+- {prefix: qx0c,  type: MQXC}
+- {prefix: qx0,   type: MQXA}
+- {prefix: qx1,   type: MQXB}
+- {prefix: qx2,   type: MQXC}
+
+# --- Numbered MQE: MQE2-MQE20, one type per position -------------------------
+# Kept last: it holds the shortest prefixes (qd3, qd4, qf5, ...).
+- {prefix: qf2r,  type: MQE2}
+- {prefix: qf2l,  type: MQE2}
+- {prefix: qd3,   type: MQE3}
+- {prefix: qd4,   type: MQE4}
+- {prefix: qf5,   type: MQE5}
+- {prefix: qd6r,  type: MQE6}
+- {prefix: qd6l,  type: MQE6}
+- {prefix: qd7,   type: MQE7}
+- {prefix: qf8,   type: MQE8}
+- {prefix: qd9,   type: MQE9}
+- {prefix: qf10,  type: MQE10}
+- {prefix: qd11,  type: MQE11}
+- {prefix: qf12,  type: MQE12}
+- {prefix: qf13r, type: MQE13}
+- {prefix: qf13l, type: MQE13}
+- {prefix: qd14r, type: MQE14}
+- {prefix: qd14l, type: MQE14}
+- {prefix: qf15r, type: MQE15}
+- {prefix: qf15l, type: MQE15}
+- {prefix: qd16,  type: MQE16}
+- {prefix: qf17,  type: MQE17}
+- {prefix: qd18r, type: MQE18}
+- {prefix: qd18l, type: MQE18}
+- {prefix: qf19,  type: MQE19}
+- {prefix: qd20,  type: MQE20}
+
+# =============================================================================
+sextupole_types:
+# =============================================================================
+# Also holds the octupole and decapole families. No prefix here extends
+# another, so the order inside this list is free.
+
+# --- Arc-type sextupoles: MSF ------------------------------------------------
+- {prefix: sf1a,  type: MSF}
+- {prefix: sf1b,  type: MSF}
+- {prefix: sf1c,  type: MSF}
+- {prefix: sf1d,  type: MSF}
+- {prefix: sf1f,  type: MSF}
+- {prefix: sf1i,  type: MSF}
+- {prefix: sf2a,  type: MSF}
+- {prefix: sf2b,  type: MSF}
+- {prefix: sf2c,  type: MSF}
+- {prefix: sf2d,  type: MSF}
+- {prefix: sf2f,  type: MSF}
+- {prefix: sf2i,  type: MSF}
+
+# --- Arc-type sextupoles: MSD ------------------------------------------------
+- {prefix: sd1a,  type: MSD}
+- {prefix: sd1b,  type: MSD}
+- {prefix: sd1c,  type: MSD}
+- {prefix: sd1d,  type: MSD}
+- {prefix: sd1f,  type: MSD}
+- {prefix: sd1i,  type: MSD}
+- {prefix: sd2a,  type: MSD}
+- {prefix: sd2b,  type: MSD}
+- {prefix: sd2c,  type: MSD}
+- {prefix: sd2d,  type: MSD}
+- {prefix: sd2f,  type: MSD}
+- {prefix: sd2i,  type: MSD}
+
+# --- MSXF / MSYD -------------------------------------------------------------
+- {prefix: sfx1,  type: MSXF}
+- {prefix: sfx2,  type: MSXF}
+- {prefix: sdy1,  type: MSYD}
+- {prefix: sdy2,  type: MSYD}
+
+# --- MSED / MSEF / MSMF ------------------------------------------------------
+- {prefix: sdm1,  type: MSED}
+- {prefix: sfm2,  type: MSEF}
+- {prefix: sf3m,  type: MSMF}
+
+# --- Octupoles: MOE, MOX[A-C], MOY[A-C] --------------------------------------
+- {prefix: oct0,  type: MOE}
+- {prefix: oct2,  type: MOXA}
+- {prefix: ocx2,  type: MOXB}
+- {prefix: ocx1,  type: MOXC}
+- {prefix: oct1,  type: MOYA}
+- {prefix: ocy2,  type: MOYB}
+- {prefix: ocy1,  type: MOYC}
+
+# --- Decapoles: MDF / MDD / MDE ----------------------------------------------
+- {prefix: decf,  type: MDF}
+- {prefix: decd,  type: MDD}
+- {prefix: dec1,  type: MDE}
+
+# =============================================================================
+insertion_dipole_types:
+# =============================================================================
+# No prefix here extends another, so the order inside this list is free.
+#
+# Retired, kept as a trace. df1a and ds1a are dipoles from an earlier lattice
+# version and match nothing in LCC_107 or dev/107. They are commented out
+# rather than deleted so the mapping is not lost if they return; uncomment to
+# reinstate. (The loader only reports rules that match nothing -- it does not
+# remove them -- so leaving them active would have shown up as two permanently
+# unused rules.)
+# - {prefix: df1a,  type: MBD}
+# - {prefix: ds1a,  type: MBD}
+
+# --- MBS ---------------------------------------------------------------------
+- {prefix: vsei1, type: MBS}
+- {prefix: vsei2, type: MBS}
+
+# --- MB0A-MB0D ---------------------------------------------------------------
+- {prefix: b0al,  type: MB0A}
+- {prefix: b0bl,  type: MB0B}
+- {prefix: b0cl,  type: MB0C}
+- {prefix: b0dl,  type: MB0D}
+
+# --- MBE1 --------------------------------------------------------------------
+- {prefix: b1lb,  type: MBE1}
+- {prefix: b1ra,  type: MBE1A}
+- {prefix: b1rb,  type: MBE1B}
+- {prefix: b1rc,  type: MBE1C}
+- {prefix: b1rd,  type: MBE1D}
+- {prefix: b1re,  type: MBE1E}
+
+# --- MBE3 --------------------------------------------------------------------
+- {prefix: b3l,   type: MBE3}
+- {prefix: b3r,   type: MBE3}
+
+# --- MBE4 --------------------------------------------------------------------
+- {prefix: b4la,  type: MBE4A}
+- {prefix: b4lb,  type: MBE4B}
+- {prefix: b4lc,  type: MBE4C}
+- {prefix: b4ra,  type: MBE4A}
+- {prefix: b4rb,  type: MBE4B}
+
+# --- MBE5 --------------------------------------------------------------------
+- {prefix: b5l,   type: MBE5}
+- {prefix: b5ra,  type: MBE5A}
+- {prefix: b5rb,  type: MBE5B}
+
+# --- MBE6 --------------------------------------------------------------------
+- {prefix: b6l,   type: MBE6}
+- {prefix: b6r,   type: MBE6}
+
+# --- MBE7 --------------------------------------------------------------------
+- {prefix: b7l,   type: MBE7}
+- {prefix: b7ra,  type: MBE7A}
+- {prefix: b7rb,  type: MBE7B}

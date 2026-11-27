@@ -1,0 +1,368 @@
+==============================================================================
+FCC-ee magnet catalogue - validation report
+configuration Z  beam 2  lattice dev/LCC_108.3.0  rules 8f328ab
+==============================================================================
+
+0 failures, 3 warnings
+
+1. Region boundaries
+--------------------
+[   ] 32 region boundaries, with the magnet either side
+        region | marker | magnet before | type | magnet after | type
+        DS1R | end_straight_start_ds_ipa | qf9m.0 | Quadrupole | mbd.0 | RBend
+        ARC18 | end_ds_start_arc_ipa | mbd.68 | RBend | qd1am.0 | Quadrupole
+        DS8L | end_arc_start_ds_ipl | qd1am.26 | Quadrupole | mbd.771 | RBend
+        INS8 | end_ds_start_straight_ipl | qd6d.0 | Quadrupole | qf7d.0 | Quadrupole
+        DS8R | end_straight_start_ds_ipl | qf7d.1 | Quadrupole | mbd.840 | RBend
+        ARC87 | end_ds_start_arc_ipl | mbd.908 | RBend | qd1am.28 | Quadrupole
+        DS7L | end_arc_start_ds_ipj | qd1am.54 | Quadrupole | mbd.1611 | RBend
+        INS7 | end_ds_start_straight_ipj | qd8m.1 | Quadrupole | qf9m.1 | Quadrupole
+        DS7R | end_straight_start_ds_ipj | qf9m.2 | Quadrupole | mbd.1680 | RBend
+        ARC76 | end_ds_start_arc_ipj | mbd.1748 | RBend | qd1am.56 | Quadrupole
+        DS6L | end_arc_start_ds_iph | qd1am.82 | Quadrupole | mbd.2451 | RBend
+        INS6 | end_ds_start_straight_iph | qf5f.0 | Quadrupole | qd6f.0 | Quadrupole
+        DS6R | end_straight_start_ds_iph | qd6f.1 | Quadrupole | mbd3r_rf.0 | RBend
+        ARC65 | end_ds_start_arc_iph | mbd.2531 | RBend | qd1am.84 | Quadrupole
+        DS5L | end_arc_start_ds_ipg | qd1am.110 | Quadrupole | mbd.3234 | RBend
+        INS5 | end_ds_start_straight_ipg | qd8m.3 | Quadrupole | qf9m.3 | Quadrupole
+        DS5R | end_straight_start_ds_ipg | qf9m.4 | Quadrupole | mbd.3303 | RBend
+        ARC54 | end_ds_start_arc_ipg | mbd.3371 | RBend | qd1am.112 | Quadrupole
+        DS4L | end_arc_start_ds_ipf | qd1am.138 | Quadrupole | mbd.4074 | RBend
+        INS4 | end_ds_start_straight_ipf | qd6c.0 | Quadrupole | qf7c.0 | Quadrupole
+        DS4R | end_straight_start_ds_ipf | qf7c.1 | Quadrupole | mbd.4143 | RBend
+        ARC43 | end_ds_start_arc_ipf | mbd.4211 | RBend | qd1am.140 | Quadrupole
+        DS3L | end_arc_start_ds_ipd | qd1am.166 | Quadrupole | mbd.4914 | RBend
+        INS3 | end_ds_start_straight_ipd | qd8m.5 | Quadrupole | qf9m.5 | Quadrupole
+        DS3R | end_straight_start_ds_ipd | qf9m.6 | Quadrupole | mbd.4983 | RBend
+        ARC32 | end_ds_start_arc_ipd | mbd.5051 | RBend | qd1am.168 | Quadrupole
+        DS2L | end_arc_start_ds_ipb | qd1am.194 | Quadrupole | mbd.5754 | RBend
+        INS2 | end_ds_start_straight_ipb | qd6j | Quadrupole | qf7j | Quadrupole
+        DS2R | end_straight_start_ds_ipb | qf7i | Quadrupole | mbd.5823 | RBend
+        ARC21 | end_ds_start_arc_ipb | mbd.5891 | RBend | qd1am.196 | Quadrupole
+        DS1L | end_arc_start_ds_ipa | qd1am.222 | Quadrupole | mbd.6594 | RBend
+        INS1 | end_ds_start_straight_ipa | qd8m.7 | Quadrupole | qf9m.7 | Quadrupole
+
+[   ] all 8 straights present, in ring order
+
+[   ] all 16 DS regions begin and end with a whole cell: the insertion-facing end of each is a quadrupole
+
+2. Counts and circuit structure
+-------------------------------
+[   ] arc dipole circuits
+        circuit | dipoles
+        CIRCUIT_ipa_ipl | 840
+        CIRCUIT_ipb_ipa | 840
+        CIRCUIT_ipd_ipb | 840
+        CIRCUIT_ipf_ipd | 840
+        CIRCUIT_ipg_ipf | 840
+        CIRCUIT_iph_ipg | 840
+        CIRCUIT_ipj_iph | 840
+        CIRCUIT_ipl_ipj | 840
+
+[   ] all 8 main dipole circuits hold 840 dipoles
+
+[   ] all 32 quadrupole half-circuits are balanced
+
+[   ] 32 quadrupole half-circuits, none empty
+
+[   ] 72 sextupole circuits, none empty
+
+[   ] arc split at the nearest qf main quadrupole ['qf2a']
+        arc | split at | distance from arc centre (m)
+        ARC_ipa_ipl | qf2a.66 | 1.25
+        ARC_ipl_ipj | qf2a.199 | 1.25
+        ARC_ipj_iph | qf2a.332 | 1.25
+        ARC_iph_ipg | qf2a.465 | 1.25
+        ARC_ipg_ipf | qf2a.598 | 1.25
+        ARC_ipf_ipd | qf2a.731 | 1.25
+        ARC_ipd_ipb | qf2a.864 | 1.25
+        ARC_ipb_ipa | qf2a.997 | 1.25
+
+[   ] all 2 additional-circuit rules matched something
+        rule | magnets | circuits | no type code yet | example
+        tapering | 6663 | 8 | 0 | CIRCUIT_ipa_ipl_tapering_B2
+        rf_trim | 57 | 19 | 0 | CIRCUIT_MB.A100L6_trim
+
+[   ] device totals
+        device | count
+        BPM | 2631
+        Horizontal Corrector | 2663
+        Vertical Corrector | 2663
+
+[   ] total bending angle -6.283185305 rad = -1.000000000 turns, expected 1 in magnitude within 1e-06 relative
+
+3. Families
+-----------
+[   ] 319 families. An empty naming code or description is a gap.
+        family | type | count | length | bfield | code | circuit | description
+        B1L | RBend | 56 | 13.3032 | 0.001871 | NOT YET DEFINED | standalone | 
+        B1R | RBend | 24 | 13.3032 | 0.013095 | NOT YET DEFINED | standalone | 
+        B2L | RBend | 24 | 13.3032 | 0.004696 | NOT YET DEFINED | standalone | 
+        B2R | RBend | 24 | 13.3032 | 0.013095 | NOT YET DEFINED | standalone | 
+        B3L | RBend | 24 | 13.3032 | 0.010597 | MBE3 | standalone | Experimental insertions - dipole
+        B3R | RBend | 72 | 13.3032 | 0.013095 | MBE3 | standalone | Experimental insertions - dipole
+        B4L | RBend | 20 | 13.3032 | 0.010066 | NOT YET DEFINED | standalone | 
+        B4R | RBend | 16 | 13.3032 | 0.012572 | NOT YET DEFINED | standalone | 
+        B5L | RBend | 20 | 13.3032 | 0.010263 | MBE5 | standalone | Experimental insertions - dipole
+        B5R | RBend | 40 | 13.3032 | 0.013799 | NOT YET DEFINED | standalone | 
+        B6L | RBend | 24 | 13.3032 | 0.016912 | MBE6 | standalone | Experimental insertions - dipole
+        B6R | RBend | 40 | 13.3032 | 0.012284 | MBE6 | standalone | Experimental insertions - dipole
+        B7L | RBend | 24 | 13.3032 | 0.015786 | MBE7 | standalone | Experimental insertions - dipole
+        B7R | RBend | 24 | 13.3032 | 0.01009 | NOT YET DEFINED | standalone | 
+        BSL | RBend | 24 | 13.3032 | 0.000954 | NOT YET DEFINED | standalone | 
+        DI0LB | RBend | 1 | 4.0 | -0.009034 | NOT YET DEFINED | standalone | Injection insertion - injection dipole
+        DI0RB | RBend | 1 | 4.0 | 0.009034 | NOT YET DEFINED | standalone | Injection insertion - injection dipole
+        DOGL_COLL | RBend | 2 | 9.3748 | 0.007812 | NOT YET DEFINED | standalone | Collimation insertion - dogleg dipole
+        DOGL_DIAG | RBend | 2 | 9.3748 | 0.007812 | NOT YET DEFINED | standalone | Diagnostics insertion - dogleg dipole
+        DOGL_RF | RBend | 2 | 9.3748 | 0.010638 | NOT YET DEFINED | standalone | RF insertion - dogleg dipole
+        DOGR_COLL | RBend | 2 | 9.3748 | -0.007812 | NOT YET DEFINED | standalone | Collimation insertion - dogleg dipole
+        DOGR_DIAG | RBend | 2 | 9.3748 | -0.007812 | NOT YET DEFINED | standalone | Diagnostics insertion - dogleg dipole
+        DOGR_RF | RBend | 2 | 9.3748 | -0.010638 | NOT YET DEFINED | standalone | RF insertion - dogleg dipole
+        MBD | RBend | 6663 | 9.3748 | 0.014169 | MB | CIRCUIT_ipa_ipl, CIRCUIT_ipb_ipa, CIRCUI | Main dipole
+        MBD0L_RF | RBend | 12 | 9.3748 | 0.013278 | MB | CIRCUIT_ipj_iph | RF insertion - adjusted angle dipole
+        MBD0R_RF | RBend | 12 | 9.3748 | 0.015059 | MB | CIRCUIT_iph_ipg | RF insertion - adjusted angle dipole
+        MBD1L_RF | RBend | 1 | 9.3748 | 0.014692 | MB | CIRCUIT_ipj_iph | RF insertion - separation dipole (future septa?)
+        MBD1R_RF | RBend | 1 | 9.3748 | 0.013645 | MB | CIRCUIT_iph_ipg | RF insertion - separation dipole (future septa?)
+        MBD1_INJB | RBend | 6 | 9.3748 | 0.011174 | MB | standalone | Injection insertion - injection dipole
+        MBD2L_RF | RBend | 5 | 9.3748 | 0.014626 | MB | CIRCUIT_ipj_iph | RF insertion - separation dipole (future septa?)
+        MBD2R_RF | RBend | 5 | 9.3748 | 0.013711 | MB | CIRCUIT_iph_ipg | RF insertion - separation dipole (future septa?)
+        MBD2_INJB | RBend | 6 | 9.3748 | -0.011174 | MB | standalone | Injection insertion - injection dipole
+        MBD3L_RF | RBend | 3 | 9.3748 | 0.016748 | MB | CIRCUIT_ipj_iph | RF insertion - separation dipole (future septa?)
+        MBD3R_RF | RBend | 3 | 9.3748 | 0.011589 | MB | CIRCUIT_iph_ipg | RF insertion - separation dipole (future septa?)
+        MBD8R_RF | RBend | 9 | 9.3748 | 0.014169 | MB | CIRCUIT_iph_ipg | RF insertion - separation dipole (future septa?)
+        MBD9R_RF | RBend | 6 | 9.3748 | 0.014169 | MB | CIRCUIT_iph_ipg | RF insertion - separation dipole (future septa?)
+        QD0AL | Quadrupole | 4 | 0.8 | -0.0 | MQEDA | standalone | Experimental insertion - final doublet quadrupole
+        QD0AR | Quadrupole | 4 | 0.8 | -0.0 | MQEDA | standalone | Experimental insertion - final doublet quadrupole
+        QD0BL | Quadrupole | 4 | 1.846 | -0.0 | MQEDB | standalone | Experimental insertion - final doublet quadrupole
+        QD0BR | Quadrupole | 4 | 1.846 | -0.0 | MQEDB | standalone | Experimental insertion - final doublet quadrupole
+        ... 279 more rows
+
+4. Octant symmetry
+------------------
+[   ] 309 of 330 family/region-type combinations are not identical across the 8 octants. Asymmetry is expected where the layout differs by design (the RF straight, the injection insertion).
+        family | region | oct 1 | oct 2 | oct 3 | oct 4 | oct 5 | oct 6 | oct 7 | oct 8
+        B1L | INS | 14 | 0 | 14 | 0 | 14 | 0 | 14 | 0
+        B1R | INS | 6 | 0 | 6 | 0 | 6 | 0 | 6 | 0
+        B2L | INS | 6 | 0 | 6 | 0 | 6 | 0 | 6 | 0
+        B2R | INS | 6 | 0 | 6 | 0 | 6 | 0 | 6 | 0
+        B3L | INS | 6 | 0 | 6 | 0 | 6 | 0 | 6 | 0
+        B3R | INS | 18 | 0 | 18 | 0 | 18 | 0 | 18 | 0
+        B4L | INS | 5 | 0 | 5 | 0 | 5 | 0 | 5 | 0
+        B4R | INS | 4 | 0 | 4 | 0 | 4 | 0 | 4 | 0
+        B5L | INS | 5 | 0 | 5 | 0 | 5 | 0 | 5 | 0
+        B5R | INS | 10 | 0 | 10 | 0 | 10 | 0 | 10 | 0
+        B6L | INS | 6 | 0 | 6 | 0 | 6 | 0 | 6 | 0
+        B6R | INS | 10 | 0 | 10 | 0 | 10 | 0 | 10 | 0
+        B7L | INS | 6 | 0 | 6 | 0 | 6 | 0 | 6 | 0
+        B7R | INS | 6 | 0 | 6 | 0 | 6 | 0 | 6 | 0
+        BSL | INS | 6 | 0 | 6 | 0 | 6 | 0 | 6 | 0
+        DI0LB | INS | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0
+        DI0RB | INS | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0
+        DOGL_COLL | INS | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0
+        DOGL_DIAG | INS | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2
+        DOGL_RF | INS | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0
+        DOGR_COLL | INS | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0
+        DOGR_DIAG | INS | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2
+        DOGR_RF | INS | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0
+        MBD | ARC | 702 | 702 | 702 | 702 | 702 | 702 | 702 | 702
+        MBD | DS | 138 | 138 | 138 | 138 | 138 | 81 | 138 | 138
+        MBD0L_RF | DS | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0
+        MBD0R_RF | DS | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0
+        MBD1L_RF | DS | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0
+        MBD1R_RF | DS | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0
+        MBD1_INJB | INS | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0
+        MBD2L_RF | DS | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0
+        MBD2R_RF | DS | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0
+        MBD2_INJB | INS | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0
+        MBD3L_RF | DS | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0
+        MBD3R_RF | DS | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0
+        MBD8R_RF | DS | 0 | 0 | 0 | 0 | 0 | 9 | 0 | 0
+        MBD9R_RF | DS | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 0
+        QD0AL | INS | 1 | 0 | 1 | 0 | 1 | 0 | 1 | 0
+        QD0AR | INS | 1 | 0 | 1 | 0 | 1 | 0 | 1 | 0
+        QD0BL | INS | 1 | 0 | 1 | 0 | 1 | 0 | 1 | 0
+        ... 290 more rows
+
+5. Devices
+----------
+[   ] every device's associated quadrupole is in the magnet list
+
+[   ] no unexplained missing devices; the per-kind exclusions in devices.yaml account for every gap
+
+6. Open items
+-------------
+[WARN] 479 magnets in 110 families have no type code. Codes are owned by the naming-scheme owner; the catalogue reports them as NOT YET DEFINED and never invents one.
+        family | count | types | regions
+        B1L | 56 | RBend | INS1, INS3, INS5, INS7
+        B1R | 24 | RBend | INS1, INS3, INS5, INS7
+        B2L | 24 | RBend | INS1, INS3, INS5, INS7
+        B2R | 24 | RBend | INS1, INS3, INS5, INS7
+        B4L | 20 | RBend | INS1, INS3, INS5, INS7
+        B4R | 16 | RBend | INS1, INS3, INS5, INS7
+        B5R | 40 | RBend | INS1, INS3, INS5, INS7
+        B7R | 24 | RBend | INS1, INS3, INS5, INS7
+        BSL | 24 | RBend | INS1, INS3, INS5, INS7
+        DI0LB | 1 | RBend | INS2
+        DI0RB | 1 | RBend | INS2
+        DOGL_COLL | 2 | RBend | INS4
+        DOGL_DIAG | 2 | RBend | INS8
+        DOGL_RF | 2 | RBend | INS6
+        DOGR_COLL | 2 | RBend | INS4
+        DOGR_DIAG | 2 | RBend | INS8
+        DOGR_RF | 2 | RBend | INS6
+        QD0D | 2 | Quadrupole | DS8L, DS8R
+        QD0F | 2 | Quadrupole | DS6L, DS6R
+        QD10C | 2 | Quadrupole | INS4
+        QD10D | 2 | Quadrupole | INS8
+        QD10F | 2 | Quadrupole | INS6
+        QD10I | 1 | Quadrupole | INS2
+        QD10J | 1 | Quadrupole | INS2
+        QD12C | 2 | Quadrupole | INS4
+        QD12D | 2 | Quadrupole | INS8
+        QD12F | 1 | Quadrupole | INS6
+        QD12FA | 1 | Quadrupole | INS6
+        QD12FB | 1 | Quadrupole | INS6
+        QD12I | 1 | Quadrupole | INS2
+        QD12J | 1 | Quadrupole | INS2
+        QD14F | 2 | Quadrupole | INS6
+        QD18C | 2 | Quadrupole | INS4
+        QD18D | 2 | Quadrupole | INS8
+        QD18F | 2 | Quadrupole | INS6
+        QD1M | 8 | Quadrupole | DS1L, DS1R, DS3L, DS3R, DS5L, DS5R, DS7L, DS7R
+        QD2D | 2 | Quadrupole | DS8L, DS8R
+        QD2F | 2 | Quadrupole | DS6L, DS6R
+        QD5M | 8 | Quadrupole | DS1L, DS1R, DS3L, DS3R, DS5L, DS5R, DS7L, DS7R
+        QD6C | 2 | Quadrupole | DS4L, DS4R
+        ... 70 more rows
+
+[WARN] 46 families have no description rule
+        family | count | types
+        B1L | 56 | RBend
+        B1R | 24 | RBend
+        B2L | 24 | RBend
+        B2R | 24 | RBend
+        B4L | 20 | RBend
+        B4R | 16 | RBend
+        B5R | 40 | RBend
+        B7R | 24 | RBend
+        BSL | 24 | RBend
+        QD1M | 8 | Quadrupole
+        QD3M | 8 | Quadrupole
+        QD5M | 8 | Quadrupole
+        QD7M | 8 | Quadrupole
+        QF2M | 8 | Quadrupole
+        QF4M | 8 | Quadrupole
+        QF6M | 8 | Quadrupole
+        SD1ML | 4 | Sextupole
+        SD1MR | 4 | Sextupole
+        SD2ML | 4 | Sextupole
+        SD2MR | 4 | Sextupole
+        SD4ML | 4 | Sextupole
+        SD4MR | 4 | Sextupole
+        SF1ML | 4 | Sextupole
+        SF1MR | 4 | Sextupole
+        SF2ML | 4 | Sextupole
+        SF2MR | 4 | Sextupole
+        SF4ML | 4 | Sextupole
+        SF4MR | 4 | Sextupole
+        SF5CL | 1 | Sextupole
+        SF5CR | 1 | Sextupole
+        SF5DL | 1 | Sextupole
+        SF5DR | 1 | Sextupole
+        SF5FL | 1 | Sextupole
+        SF5FR | 1 | Sextupole
+        SF5IL | 1 | Sextupole
+        SF5IR | 1 | Sextupole
+        SF5ML | 4 | Sextupole
+        SF5MR | 4 | Sextupole
+        SF6CL | 1 | Sextupole
+        SF6CR | 1 | Sextupole
+        ... 6 more rows
+
+[   ] 0 magnets straddle a straight centre and are numbered on the R side
+
+[   ] 30 RF-adjacent DS dipoles flagged as possible separation dipoles, selected by position so the set is the same at every energy. Whether they are septa is not yet decided
+        magnet
+        mbd.2493
+        mbd.2494
+        mbd.2495
+        mbd.2496
+        mbd.2497
+        mbd.2498
+        mbd.2499
+        mbd.2500
+        mbd.2501
+        mbd.2502
+        mbd.2503
+        mbd.2504
+        mbd1l_rf
+        mbd1r_rf
+        mbd2l_rf.0
+        mbd2l_rf.1
+        mbd2l_rf.2
+        mbd2l_rf.3
+        mbd2l_rf.4
+        mbd2r_rf.0
+        mbd2r_rf.1
+        mbd2r_rf.2
+        mbd2r_rf.3
+        mbd2r_rf.4
+        mbd3l_rf.0
+        mbd3l_rf.1
+        mbd3l_rf.2
+        mbd3r_rf.0
+        mbd3r_rf.1
+        mbd3r_rf.2
+
+[   ] 42 main-circuit dipoles carry a dedicated trim note. The note is a temporary stand-in for a trim column.
+
+[WARN] 51 new names are shared by more than three dipoles. One name per half-cell normally means three.
+        new name | count | magnets
+        MB.A2L2 | 6 | mbd1_injb.0, mbd1_injb.1, mbd1_injb.2, mbd2_injb.0, mbd2_inj
+        MB.A2R2 | 6 | mbd1_injb.3, mbd1_injb.4, mbd1_injb.5, mbd2_injb.3, mbd2_inj
+        MBE6.26R1 | 4 | b6r.1, b6r.2, b6r.3, b6r.4
+        MBE6.26R3 | 4 | b6r.31, b6r.32, b6r.33, b6r.34
+        MBE6.26R5 | 4 | b6r.21, b6r.22, b6r.23, b6r.24
+        MBE6.26R7 | 4 | b6r.11, b6r.12, b6r.13, b6r.14
+        MBE6.27R1 | 4 | b6r.5, b6r.6, b6r.7, b6r.8
+        MBE6.27R3 | 4 | b6r.35, b6r.36, b6r.37, b6r.38
+        MBE6.27R5 | 4 | b6r.25, b6r.26, b6r.27, b6r.28
+        MBE6.27R7 | 4 | b6r.15, b6r.16, b6r.17, b6r.18
+        MBS.2L2 | 4 | vsei1b.0, vsei1b.1, vsei2b.0, vsei2b.1
+        NOT YET DEFINED.10L1 | 7 | b1l.42, b2l.18, b2l.19, b2l.20, b2l.21, b2l.22, b2l.23
+        NOT YET DEFINED.10L3 | 7 | b1l.28, b2l.12, b2l.13, b2l.14, b2l.15, b2l.16, b2l.17
+        NOT YET DEFINED.10L5 | 7 | b1l.14, b2l.10, b2l.11, b2l.6, b2l.7, b2l.8, b2l.9
+        NOT YET DEFINED.10L7 | 7 | b1l.0, b2l.0, b2l.1, b2l.2, b2l.3, b2l.4, b2l.5
+        NOT YET DEFINED.19R1 | 4 | b4r.0, b4r.1, b4r.2, b4r.3
+        NOT YET DEFINED.19R3 | 4 | b4r.12, b4r.13, b4r.14, b4r.15
+        NOT YET DEFINED.19R5 | 4 | b4r.10, b4r.11, b4r.8, b4r.9
+        NOT YET DEFINED.19R7 | 4 | b4r.4, b4r.5, b4r.6, b4r.7
+        NOT YET DEFINED.20L1 | 4 | b4l.15, b4l.16, b4l.17, b4l.18
+        NOT YET DEFINED.20L3 | 4 | b4l.10, b4l.11, b4l.12, b4l.13
+        NOT YET DEFINED.20L5 | 4 | b4l.5, b4l.6, b4l.7, b4l.8
+        NOT YET DEFINED.20L7 | 4 | b4l.0, b4l.1, b4l.2, b4l.3
+        NOT YET DEFINED.21R1 | 4 | b5r.0, b5r.1, b5r.2, b5r.3
+        NOT YET DEFINED.21R3 | 4 | b5r.30, b5r.31, b5r.32, b5r.33
+        NOT YET DEFINED.21R5 | 4 | b5r.20, b5r.21, b5r.22, b5r.23
+        NOT YET DEFINED.21R7 | 4 | b5r.10, b5r.11, b5r.12, b5r.13
+        NOT YET DEFINED.22R1 | 4 | b5r.4, b5r.5, b5r.6, b5r.7
+        NOT YET DEFINED.22R3 | 4 | b5r.34, b5r.35, b5r.36, b5r.37
+        NOT YET DEFINED.22R5 | 4 | b5r.24, b5r.25, b5r.26, b5r.27
+        NOT YET DEFINED.22R7 | 4 | b5r.14, b5r.15, b5r.16, b5r.17
+        NOT YET DEFINED.31R1 | 4 | b7r.0, b7r.1, b7r.2, b7r.3
+        NOT YET DEFINED.31R3 | 4 | b7r.18, b7r.19, b7r.20, b7r.21
+        NOT YET DEFINED.31R5 | 4 | b7r.12, b7r.13, b7r.14, b7r.15
+        NOT YET DEFINED.31R7 | 4 | b7r.6, b7r.7, b7r.8, b7r.9
+        NOT YET DEFINED.6L1 | 5 | bsl.19, bsl.20, bsl.21, bsl.22, bsl.23
+        NOT YET DEFINED.6L3 | 5 | bsl.13, bsl.14, bsl.15, bsl.16, bsl.17
+        NOT YET DEFINED.6L5 | 5 | bsl.10, bsl.11, bsl.7, bsl.8, bsl.9
+        NOT YET DEFINED.6L7 | 5 | bsl.1, bsl.2, bsl.3, bsl.4, bsl.5
+        NOT YET DEFINED.7L1 | 4 | b1l.53, b1l.54, b1l.55, bsl.18
+        ... 11 more rows
+
+[   ] no description rule is shadowed
+
+[   ] 2 TEMPORARY workarounds active
+        decision | workaround
+        topology.yaml: extend_ds_to_whole_cell | the DS boundary is moved by one quadrupole here so that each DS begins and ends with a whole cell; the proper fix belongs in acc-models 001b_insert_markers.py
+        machine.yaml: trim.relative_tolerance | a dipole whose strength differs from its family reference gets a note in the comment column; a dedicated trim column would be better once the convention is agreed

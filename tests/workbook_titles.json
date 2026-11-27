@@ -1,0 +1,16 @@
+{
+ "Summary_All": "FCC-ee \u2014 All Magnet Families",
+ "Summary_Dipoles": "FCC-ee \u2014 Dipole Families",
+ "Summary_Quads": "FCC-ee \u2014 Quadrupole Families",
+ "Summary_Sexts": "FCC-ee \u2014 Sextupole & Multipole Families",
+ "By_Region": "FCC-ee \u2014 Magnet Families by Region",
+ "Elements_Flat": "FCC-ee \u2014 All Magnets Element-by-Element (with Circuits)",
+ "Circuits_Dipoles": "FCC-ee \u2014 Main Dipole Circuits (DS + ARC + DS per sector)",
+ "Circuits_Quads": "FCC-ee \u2014 Arc+DS Quadrupole Circuits (QF/QD, two consecutive halves)",
+ "Circuits_Sexts": "FCC-ee \u2014 Arc Sextupole Circuits (one SF1A/SF2A/SD1A/SD2A circuit per arc)",
+ "Indiv_Powered": "FCC-ee \u2014 Individually Powered Magnets (not in main arc circuits)",
+ "Higher_Multipoles": "FCC-ee \u2014 Thin Higher-Order Multipoles (Octupoles and Decapoles)",
+ "Correctors_BPMs": "FCC-ee \u2014 Correctors, BPMs, and Complete Cell Attribution",
+ "Circuit_Overview": "FCC-ee \u2014 Circuit Overview and Inter-beam Separations",
+ "Cover": "FCC-ee Magnet & Circuit Report"
+}

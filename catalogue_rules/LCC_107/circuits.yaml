@@ -1,0 +1,122 @@
+# Circuits: which magnets are powered together.
+# FAMILIES ARE MATCHED BY EXACT NAME, NEVER BY PREFIX.
+
+# ── Main circuits ────────────────────────────────────────────────────────────
+#
+# One entry per kind of circuit. Adding a kind is an entry here, not a code
+# change: the assignment loop reads the selector, the grouping and the name
+# template from each entry.
+#
+# Selector (combined with AND):
+#   element_type     RBend / Quadrupole / Sextupole
+#   regions          region kinds the circuit spans
+#   family_prefix    match families starting with this
+#   exclude_family_match   regex; a matching family is skipped
+#   families         exact family names
+#   family_groups    name -> families, grouping magnets under that name
+#   family_labels    family -> label used in the circuit name
+#
+# group_by names the dimensions that make one circuit. `arc` is always present
+# in practice; `half` splits each group into `split_halves` consecutive pieces.
+#
+# `name` is a template over the group: {arc} {ip1} {ip2} {family} {family_group}
+# {family_label} {half}.
+#
+# trim_reference_family turns on trim detection for that kind: the nominal
+# strength is the median of that family's magnets in the circuit, and a magnet
+# differing by more than machine.yaml's trim.relative_tolerance gets a note.
+
+main_circuits:
+
+- id: dipole
+  element_type: RBend
+  family_prefix: MBD
+  exclude_family_match: '_INJ'
+  regions: [DS_R, ARC, DS_L]
+  group_by: [arc]
+  name: 'CIRCUIT_{arc}'
+  trim_reference_family: MBD
+
+- id: quadrupole
+  element_type: Quadrupole
+  regions: [DS_R, ARC, DS_L]
+  family_groups:
+    qd: [QD1A, QD1AM]
+    qf: [QF2A, QF3A]
+  group_by: [arc, family_group, half]
+  split_halves: 2
+  name: 'CIRCUIT_{arc}_{half}_{family_group}'
+
+- id: sextupole
+  element_type: Sextupole
+  regions: [DS_R, ARC, DS_L]
+  family_labels:
+    SD1A: sd1a
+    SD2A: sd2a
+    SF1A: sf1a
+    SF2A: sf2a
+  group_by: [arc, family_label]
+  name: 'CIRCUIT_{arc}_{family_label}'
+
+rf_septa:
+  straight: iph
+  cells_each_side: 3
+  comment: RF-adjacent DS dipole, possibly septum
+
+# --- Independent magnets ----------------------------------
+standalone_prefix: 'STANDALONE::'
+
+# ── Additional circuits: trims on top of the main circuits ───────────────────
+#
+# A magnet can carry a trim as well as its main circuit. These rules fill the
+# `additional_circuit` column; the main circuit is unaffected.
+#
+# ORDERED, FIRST MATCH WINS, like every other rule list here. A magnet gets one
+# additional circuit; where two rules could overlap, say so with
+# `exclude_family_match` rather than relying on the order, so that reordering
+# cannot silently change the answer.
+#
+# Selectors, all optional and combined with AND:
+#   members_of           follow another circuit's membership by name
+#                        (`main_dipole` = the magnets in the main dipole circuits)
+#   element_type         RBend / Quadrupole / Sextupole
+#   family_match         regex on the UPPERCASED family
+#   exclude_family_match regex on the UPPERCASED family; a match is skipped
+#   regions              circuit region kinds, as elsewhere in this file
+#
+# `name` is a template over the magnet's own fields plus {beam}:
+#   {circuit}  its main circuit      {family}  its family
+#   {region}   its display region    {name}    its lattice name
+#   {beam}     1 or 2
+# A field that does not exist fails the build and lists what is available.
+
+additional_circuits:
+
+- id: tapering
+  comment: >-
+    Per-beam tapering trim, over the same magnets as the main dipole circuit.
+    The RF insertion dipoles are EXCLUDED: they are tapered by their own trim
+    below, not by the arc tapering circuit.
+  members_of: main_dipole
+  exclude_family_match: '_RF$'
+  name: '{circuit}_tapering_B{beam}'
+
+- id: rf_trim
+  comment: >-
+    Trim for the RF insertion dipoles. One circuit per family, which is one per
+    cell. Keyed on the NEW NAME, which is what identifies a cell: the three
+    dipoles of a half-cell share one new name, whereas a family spans several
+    cells -- MBD0L_RF has 12 magnets across 4 cells, so keying on the family
+    would wire them into one circuit.
+
+    Limited to the DS regions. The family test alone also caught the dogleg
+    dipoles of the RF insertion itself (DOGL_RF, DOGR_RF in INS), which are not
+    part of this trim.
+
+    A magnet whose family has no type code yet has no new name to key on. It
+    gets no trim and is counted in the validation report, rather than being
+    given a circuit named after a placeholder.
+  element_type: RBend
+  family_match: '_RF$'
+  regions: [DS_R, DS_L]
+  name: 'CIRCUIT_{new_name}_trim'

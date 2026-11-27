@@ -1,0 +1,50 @@
+# Invariants: what must hold for ANY FCC-ee lattice.
+#
+# ONE COPY, shared by every rule set, so a new lattice cannot be "validated"
+# against expectations someone quietly relaxed.
+#
+# THE TEST FOR BELONGING HERE: would this still be true of a lattice version
+# nobody has built yet? Machine architecture (eight straights, eight arcs) and
+# physics (the ring closes) pass. A COUNT OF MAGNETS OR CIRCUITS DOES NOT --
+# LCC_108 has a different number of sextupole circuits from LCC_107, so that
+# number is a measurement and lives in <version>/expected.yaml. A count that
+# sits here would make the first build of a new lattice fail for no reason, or
+# worse, pass because the new value happened to match.
+#
+# Where the architecture implies a count, state the relation and let the code
+# multiply: markers are n_ips x markers_per_ip, not 32.
+#
+# Every key here is read by a check in catalogue/validate.py, and the loader
+# rejects one that is not (see SCHEMA in catalogue/rules.py). An invariant
+# nothing enforces is a comment pretending to be a contract -- this file held
+# five such keys, including the sextupole-circuit count, and none of them had
+# ever been checked.
+
+topology:
+  # Eight straights, eight arcs: FCC-ee layout, not a lattice detail.
+  n_ips: 8
+  n_arcs: 8
+  # Each straight carries DS_L/ARC_L/ARC_R/DS_R boundary markers. A change here
+  # is a change to the region model in catalogue/topology.py, not to a rule.
+  markers_per_ip: 4
+  ip_order:
+  - ipa
+  - ipb
+  - ipd
+  - ipf
+  - ipg
+  - iph
+  - ipj
+  - ipl
+
+magnets:
+  # The ring closes. True of any circular machine that exists.
+  total_bending_angle_over_2pi: 1.0
+  total_bending_angle_rtol: 1.0e-06
+
+circuits:
+  # One main dipole circuit per arc. The SIZE of that circuit is a measurement
+  # and is not here; what is invariant is that the eight arcs agree with each
+  # other, which is checkable without knowing the number.
+  main_dipole_circuits_per_arc: 1
+  equal_size_within_kind: true

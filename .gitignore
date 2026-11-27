@@ -1,15 +1,33 @@
+# Lattice checkouts are external; never commit or vendor them.
+acc-models-fcc-ee/
+acc-models-fcc-ee
+
+# Generated catalogue output. The committed tables live under lattices/<e>/ or
+# the configured output directory and are added deliberately, not by wildcard.
+# The LCC_*/ directories hold the published workbooks and are committed, so a
+# user can read a catalogue without generating one.
+#
+# Generated catalogue output. Derived from the lattice plus the rules, and
+# traceable via the rules_hash each table carries, so there is no reason to
+# commit it. The glob matters: out_b1/ and out_b2/ were tracked for a while
+# because only the bare `out/` was listed.
+output/
+out/
+out_*/
+*.xlsx
+!LCC_*/*.xlsx
+
+# Python
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Editors and OS
+.vscode/
+.idea/
 .DS_Store
-
-# External FCC-ee lattice-model checkout
-acc-models-fcc-ee/
-
-# Generated artefacts
-#FCC_Magnet_Report_*.xlsx
-catalogues/
-#plots/
-catalogues_B2/
-
-# Excel lock files
-~$*

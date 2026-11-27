@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fccee-magnet-catalogue"
+version = "0.1.0.dev0"
+description = "Magnet, circuit and device catalogues for the FCC-ee lattice models"
+requires-python = ">=3.10"
+dependencies = [
+    # xtrack >= 0.119: RBend requires length_straight, and insert_element is
+    # deprecated. The catalogue never inserts anything (decision D5), but the
+    # version floor keeps the reference build reproducible.
+    "xtrack>=0.119",
+    "numpy",
+    "pandas",
+    "scipy",
+    "pyyaml",
+    "openpyxl",
+]
+
+[project.optional-dependencies]
+test = ["pytest<8.4", "pytest-mock"]
+plots = ["matplotlib"]
+
+[tool.setuptools]
+packages = ["catalogue"]
+
+[tool.setuptools.package-data]
+# Rule files travel with the code: an output is only interpretable together
+# with the rules that produced it (decision D21).
+catalogue = ["../catalogue_rules/*.yaml", "../catalogue_rules/*.md"]
+
+[tool.pytest.ini_options]
+# The repository root is on sys.path, so `import catalogue` works without an
+# editable install.
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = [
+    # xtrack 0.119 renamed Table.circumference to line_length; the catalogue
+    # reads s[-1] directly, but xtrack emits this from inside get_table().
+    "ignore:`circumference` is deprecated:FutureWarning",
+]
+markers = [
+    "lattice: requires an acc-models-fcc-ee checkout (slow)",
+    # Assigned automatically in conftest.py from what a test asks for; see the
+    # 'Test tiers' section there. An explicit marker overrides.
+    "fast: no lattice needed -- rules, schema, pure functions",
+    "invariant: needs a lattice; holds for ANY FCC-ee lattice",
+]
