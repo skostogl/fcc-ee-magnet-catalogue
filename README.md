@@ -184,20 +184,13 @@ The lattice version string is read from `VERSION`.
 ## Environment
 
 ```bash
-/var/tmp/ddomange-envs/fccee-catalogue/bin/python
-```
-
-Python 3.13, xtrack 0.119.3, xsuite, numpy, pandas, scipy, pyyaml, openpyxl, pytest.
-xtrack >= 0.119 matters: `RBend` needs `length_straight`, and `insert_element` is
-deprecated (the catalogue never inserts anything anyway).
-
-To build it elsewhere:
-
-```bash
 python -m venv <path>
 <path>/bin/pip install "xtrack>=0.119" xsuite numpy pandas scipy pyyaml openpyxl \
     matplotlib "pytest<8.4" pytest-mock
 ```
+
+Python 3.13 and xtrack 0.119 or newer. The version matters: `RBend` needs
+`length_straight`, which earlier releases do not have.
 
 ## Tests
 
