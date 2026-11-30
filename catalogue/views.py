@@ -303,7 +303,14 @@ def _write_sheet(
 
     row_index = 3
     if group_by and group_by in frame.columns:
-        for group, members in frame.groupby(group_by, sort=False):
+        # Grouped by CONTIGUOUS RUNS, not by value. An insertion that spans the
+        # start of the ring -- IP1 does -- has magnets at both ends of an
+        # s-ordered table, and grouping by value pulled the ones after the last
+        # DS up into the block at the top, 88 km out of place.
+        keys = frame[group_by].astype(str)
+        runs = (keys != keys.shift()).cumsum()
+        for _, members in frame.groupby(runs, sort=True):
+            group = members.iloc[0][group_by]
             colour = NAVY
             if type_column and type_column in members.columns:
                 colour = TYPE_HEADER_COLOUR.get(
