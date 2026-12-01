@@ -294,7 +294,7 @@ def test_cli_reports_a_missing_beam2_lattice(
     from catalogue.lattice import LatticeError, resolve_layout
 
     try:
-        resolve_layout(acc_models_root / "lattices", "z", beam=2)
+        resolve_layout(acc_models_root, "z", beam=2)
     except LatticeError:
         pass
     else:
@@ -312,8 +312,8 @@ def test_cli_reports_a_missing_beam2_lattice(
     assert "dev/*" in capsys.readouterr().err
 
 
-def test_cli_default_output_is_beside_the_lattice() -> None:
+def test_cli_default_output_is_grouped_by_configuration() -> None:
     import generate_catalogue
 
     path = generate_catalogue.default_output_dir(Path("/acc"), "t")
-    assert path == Path("/acc/lattices/t/magnet_catalogue")
+    assert path == Path("/acc/magnet_catalogue/t")

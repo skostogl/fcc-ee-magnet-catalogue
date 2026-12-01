@@ -17,21 +17,30 @@ from catalogue import rules
 
 PACKAGE = Path(__file__).resolve().parents[1] / "catalogue"
 RULES_ROOT = Path(__file__).resolve().parents[1] / "catalogue_rules"
-#: A rule SET, not the root: the root now holds one directory per lattice
-#: version plus the shared invariants.
-RULES_DIR = RULES_ROOT / "LCC_107"
+#: A rule SET, not the root: the root holds one directory per lattice version
+#: plus the shared invariants. Taken from whichever sets ship rather than named,
+#: so removing or adding a model does not need these tests edited.
+RULES_DIR = RULES_ROOT / rules.available_rule_sets(RULES_ROOT)[0]
 
 
 # ── T3c: the rule files load ─────────────────────────────────────────────────
 
 
 def test_every_rule_file_parses_and_has_its_keys() -> None:
+    """Each file loads and carries the keys the code reads.
+
+    Values are checked for shape, not for a particular number: how many cells
+    either side of the RF straight hold septa candidates is a property of the
+    lattice -- 3 on LCC_107, 5 on LCC_108 -- and pinning it here would fail
+    every time a model changed it, saying nothing about whether the rules load.
+    """
     loaded = rules.load(RULES_DIR)
     assert loaded.machine["reference_radius"] == pytest.approx(0.035)
     assert len(loaded.topology["ip_sector"]) == 8
     assert loaded.naming["undefined_type"] == "NOT YET DEFINED"
     assert loaded.descriptions, "no description rules"
-    assert loaded.circuits["rf_septa"]["cells_each_side"] == 3
+    cells_each_side = loaded.circuits["rf_septa"]["cells_each_side"]
+    assert isinstance(cells_each_side, int) and cells_each_side > 0, cells_each_side
     assert set(loaded.devices["excluded_quad_prefixes"]) == {
         "BPM",
         "Horizontal Corrector",
@@ -339,10 +348,20 @@ def test_a_lattice_without_a_rule_set_is_refused_not_substituted() -> None:
 
 
 def test_the_shipped_rule_sets_resolve() -> None:
+    """Every rule set that ships must be reachable from a lattice version.
+
+    Named after no particular model: which sets ship depends on which lattices
+    this branch can load, and a set that resolves from nothing is dead weight
+    that claims support it does not have.
+    """
     available = rules.available_rule_sets(RULES_ROOT)
-    assert "LCC_107" in available, available
-    for version in ("LCC_107.0.3", "dev/LCC_107.0.2"):
-        assert rules.resolve_for_version(version, root=RULES_ROOT).name == "LCC_107"
+    assert available, "no rule set ships at all"
+    for name in available:
+        version = f"{name}.0.0"
+        assert rules.resolve_for_version(version, root=RULES_ROOT).name == name
+        assert (
+            rules.resolve_for_version(f"dev/{version}", root=RULES_ROOT).name == name
+        ), "a dev branch prefix must resolve to the same set"
 
 
 def test_an_explicit_override_is_honoured_but_must_exist() -> None:
@@ -431,11 +450,12 @@ def test_a_version_string_with_a_branch_prefix_still_resolves() -> None:
     'dev_LCC_108' and matched nothing, so the branch could not build its own
     catalogue. Matching against the sets that exist handles every shape.
     """
-    for version in ("LCC_107.0.3", "dev/LCC_107.0.2", "LCC_107.0.0"):
-        assert rules.resolve_for_version(version, root=RULES_ROOT).name == "LCC_107"
+    shipped = RULES_DIR.name
+    for version in (f"{shipped}.0.3", f"dev/{shipped}.0.2", f"{shipped}.0.0"):
+        assert rules.resolve_for_version(version, root=RULES_ROOT).name == shipped
     # A longer name must not be claimed by a shorter one that prefixes it.
     with pytest.raises(rules.RulesError):
-        rules.resolve_for_version("LCC_1070.0.1", root=RULES_ROOT)
+        rules.resolve_for_version(f"{shipped}0.0.1", root=RULES_ROOT)
 
 
 # ── Family groups in descriptions.yaml ───────────────────────────────────────

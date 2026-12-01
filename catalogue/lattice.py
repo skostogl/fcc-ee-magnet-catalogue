@@ -11,19 +11,24 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
 
 C_LIGHT = 299792458.0
 
-LAYOUT_PATTERNS: dict[int, tuple[tuple[str, str], ...]] = {
-    1: (
-        ("fccee_{configuration}_beam_1_positrons.json", "fccee_p_ring"),
-        ("fccee_{configuration}.json", "fccee_p_ring"),
-    ),
-    2: (("fccee_{configuration}_beam_2_electrons.json", "fccee_e_ring"),),
-}
+#: The whole machine is one file: an Environment holding every energy and both
+#: beams, as lines named ``<configuration>_<beam token>``.
+LATTICE_FILE = "fccee.json"
+
+#: Strengths are stored apart from the geometry and must be loaded on top of
+#: it. Skipping this leaves the geometry intact and every gradient at zero, so
+#: :func:`load_lattice` refuses a line whose quadrupoles are all dead.
+OPTICS_PATTERN = "strengths/optics_{configuration}.json"
+
+#: Beam -> the token naming its line and suffixing its element names.
+BEAM_TOKENS: dict[int, str] = {1: "p", 2: "e"}
 
 
 class LatticeError(RuntimeError):
@@ -38,69 +43,76 @@ class LatticeLayout:
     line_name: str
     configuration: str
     beam: int
+    optics_path: Path
+    #: Every element of this line carries this suffix, e.g. ``qd0ar.0.p``.
+    name_suffix: str
 
     @property
     def source_name(self) -> str:
         return self.path.name
 
 
-def discover_configurations(lattice_root: Path) -> list[str]:
-    """Return the configurations for which a beam-1 lattice exists, sorted.
+def discover_configurations(acc_models_root: Path) -> list[str]:
+    """Return the configurations with a loadable lattice, sorted.
 
-    A directory counts only when a file matching one of the beam-1 patterns is
-    present, so an empty or half-populated energy directory is simply absent
-    from the result rather than failing later.
+    A configuration exists when its strengths file does, since the geometry
+    file is shared by all of them. An energy whose strengths are not published
+    yet is simply absent from the result rather than failing later.
     """
-    if not lattice_root.is_dir():
-        raise LatticeError(f"lattice root does not exist: {lattice_root}")
+    if not acc_models_root.is_dir():
+        raise LatticeError(f"acc-models root does not exist: {acc_models_root}")
 
+    pattern = OPTICS_PATTERN.format(configuration="*")
     found = []
-    for entry in sorted(lattice_root.iterdir()):
-        if not entry.is_dir():
-            continue
-        if _resolve_layout(lattice_root, entry.name, beam=1) is not None:
-            found.append(entry.name)
+    for optics in sorted(acc_models_root.glob(pattern)):
+        configuration = optics.stem.split("_", 1)[-1]
+        if _resolve_layout(acc_models_root, configuration, beam=1) is not None:
+            found.append(configuration)
     return found
 
 
 def _resolve_layout(
-    lattice_root: Path, configuration: str, beam: int
+    acc_models_root: Path, configuration: str, beam: int
 ) -> LatticeLayout | None:
-    """First matching layout for this configuration and beam, or ``None``."""
+    """Layout for this configuration and beam, or ``None`` if a file is absent."""
     try:
-        patterns = LAYOUT_PATTERNS[beam]
+        token = BEAM_TOKENS[beam]
     except KeyError:
         raise LatticeError(f"beam must be 1 or 2, got {beam!r}") from None
 
-    for filename, line_name in patterns:
-        candidate = lattice_root / configuration / filename.format(
-            configuration=configuration
-        )
-        if candidate.exists():
-            return LatticeLayout(
-                path=candidate,
-                line_name=line_name,
-                configuration=configuration,
-                beam=beam,
-            )
-    return None
+    path = acc_models_root / LATTICE_FILE
+    optics = acc_models_root / OPTICS_PATTERN.format(configuration=configuration)
+    if not path.exists() or not optics.exists():
+        return None
+
+    return LatticeLayout(
+        path=path,
+        line_name=f"{configuration}_{token}",
+        configuration=configuration,
+        beam=beam,
+        optics_path=optics,
+        name_suffix=f".{token}",
+    )
 
 
-def resolve_layout(lattice_root: Path, configuration: str, beam: int) -> LatticeLayout:
+def resolve_layout(
+    acc_models_root: Path, configuration: str, beam: int
+) -> LatticeLayout:
     """Like :func:`_resolve_layout` but raises a usable message when absent."""
-    layout = _resolve_layout(lattice_root, configuration, beam)
+    layout = _resolve_layout(acc_models_root, configuration, beam)
     if layout is not None:
         return layout
 
-    tried = [
-        pattern.format(configuration=configuration)
-        for pattern, _ in LAYOUT_PATTERNS.get(beam, ())
-    ]
-    directory = lattice_root / configuration
-    available = sorted(p.name for p in directory.glob("*.json")) if directory.is_dir() else []
+    tried = [LATTICE_FILE, OPTICS_PATTERN.format(configuration=configuration)]
+    missing = [name for name in tried if not (acc_models_root / name).exists()]
+    published = sorted(
+        p.stem.split("_", 1)[-1]
+        for p in acc_models_root.glob(OPTICS_PATTERN.format(configuration="*"))
+    )
     raise LatticeError(
         f"no beam-{beam} lattice for configuration {configuration!r} under "
-        f"{lattice_root}. Tried {tried}. Present: {available or 'nothing'}. "
+        f"{acc_models_root}: missing {missing}. "
+        f"Configurations present: {published or 'none'}."
     )
 
 
@@ -234,6 +246,39 @@ class LoadedLattice:
         self._twiss_index = {name: i for i, name in enumerate(self.twiss.name)}
 
 
+def _assert_strengths_loaded(line: Any, table: Any, layout: LatticeLayout) -> None:
+    """Refuse a line whose quadrupoles are all at zero gradient.
+
+    Geometry and strengths live in separate files, and a line built from the
+    geometry alone is perfectly self-consistent: the ring still closes and the
+    survey still checks out, but every gradient and every field reads zero. The
+    catalogue would then publish a complete set of tables full of zeros. A ring
+    with no focusing is not a lattice, so this is treated as a failed load.
+
+    The element kind comes from the table, not from the object: indexing a line
+    hands back a view onto the element, whose class name is the view's.
+    """
+    quadrupoles = 0
+    for name, element_type in zip(table.name, table.element_type):
+        if str(element_type) != "Quadrupole":
+            continue
+        quadrupoles += 1
+        if abs(float(getattr(line[str(name)], "k1", 0.0) or 0.0)) > 0.0:
+            return
+
+    if not quadrupoles:
+        raise LatticeError(
+            f"line {layout.line_name!r} has no quadrupoles at all, which no "
+            f"FCC-ee lattice should: {layout.path} may hold a different model."
+        )
+    raise LatticeError(
+        f"all {quadrupoles} quadrupoles in line {layout.line_name!r} have "
+        f"k1 = 0, so the strengths in {layout.optics_path.name} did not reach "
+        f"the line. The geometry loads without them and validates, which is "
+        f"why this is checked here rather than left to the report."
+    )
+
+
 def load_lattice(
     acc_models_root: Path,
     configuration: str,
@@ -247,7 +292,7 @@ def load_lattice(
     ----------
     acc_models_root
         Root of an ``acc-models-fcc-ee`` checkout (the directory with
-        ``VERSION`` and ``lattices/``).
+        ``VERSION``, ``fccee.json`` and ``strengths/``).
     configuration
         Energy configuration directory name, e.g. ``z``, ``w``, ``h``, ``t``.
     beam
@@ -265,13 +310,14 @@ def load_lattice(
 
     acc_models_root = Path(acc_models_root)
     version = read_version(acc_models_root)
-    layout = resolve_layout(acc_models_root / "lattices", configuration, beam)
+    layout = resolve_layout(acc_models_root, configuration, beam)
 
-    loaded = xt.load(str(layout.path))
+    env = xt.load(str(layout.path))
+    env.vars.load(str(layout.optics_path))
     try:
-        line = loaded.lines[layout.line_name]
+        line = env.lines[layout.line_name]
     except (AttributeError, KeyError):
-        available = sorted(getattr(loaded, "lines", {}) or {})
+        available = sorted(getattr(env, "lines", {}) or {})
         raise LatticeError(
             f"line {layout.line_name!r} not found in {layout.path}. "
             f"Available: {available}"
@@ -279,6 +325,15 @@ def load_lattice(
 
     element_names_at_load = tuple(line.element_names)
     table = line.get_table()
+    _assert_strengths_loaded(line, table, layout)
+
+    # Both beams are twissed in the stored direction, beam 2 included, even
+    # though the acc-models scenario reverses it. The catalogue reads marker s
+    # from the twiss and element s from the table, and those two scales have to
+    # agree: reversing one of them measures s from the other end of the ring
+    # and silently moves every region boundary. The only other columns read
+    # here are betx and bety. Reversing beam 2 is a deliberate change that has
+    # to rework the s handling with it, not a flag to flip.
     twiss = line.twiss4d() if twiss_4d else line.twiss()
 
     particle = line.particle_ref
@@ -319,13 +374,52 @@ def element_length(loaded: LoadedLattice, name: str) -> float:
 
 _TRAILING_INDEX = re.compile(r"[_\.]?\d+$")
 
+#: A beam token appended to every element name, with an optional repeat count
+#: that xtrack adds when one element appears more than once (``...p::1``).
+_BEAM_SUFFIX = re.compile(
+    r"\.(?:" + "|".join(sorted(BEAM_TOKENS.values())) + r")(?:::\d+)?$"
+)
 
-def family_of(name: str) -> str:
+
+def strip_beam_suffix(name: str) -> str:
+    """``qd0ar.0.p`` -> ``qd0ar.0``; the name without its beam token.
+
+    Both beams live in one file, so every element name ends in ``.p`` or
+    ``.e``. Catalogue tables keep the full name, because that is what the
+    lattice calls the element, but anything that reads *structure* out of a
+    name has to remove the token first.
+    """
+    return _BEAM_SUFFIX.sub("", name)
+
+
+def family_of(name: str, qualifiers: Sequence[str] = ()) -> str:
     """Family of an element: its name with the trailing running index removed.
 
-    ``mbd.1680`` -> ``MBD``, ``qd18f.0`` -> ``QD18F``. This is the old code's
-    definition, kept so the reference tables stay comparable. Note that a family
-    is an *optics* grouping that can change with energy, which is why circuit
-    membership must not be driven by a hand-written family list.
+    ``mbd.1680.p`` -> ``MBD``, ``qd18f.0.e`` -> ``QD18F``. The beam token goes
+    first, or it would be mistaken for the name's tail and leave the index in
+    place. A family is an *optics* grouping that can change with energy, which
+    is why circuit membership must not be driven by a hand-written family list.
+
+    ``qualifiers`` are trailing name parts that say where a magnet sits rather
+    than what it is, declared in the rules and passed in by the caller, so this
+    module stays free of lattice vocabulary. Stripping one lets a magnet rejoin
+    the family it is identical to: ``mbd.4131_high_energy`` -> ``MBD``. It
+    cannot merge families that differ, because a family that carries its own
+    identity keeps it: ``mbd0r_rf.3_high_energy`` -> ``MBD0R_RF``.
     """
-    return _TRAILING_INDEX.sub("", name).upper()
+    return _TRAILING_INDEX.sub("", bare_name(name, qualifiers)).upper()
+
+
+def bare_name(name: str, qualifiers: Sequence[str] = ()) -> str:
+    """The element name without its beam token or a declared qualifier.
+
+    ``mbd.4131_high_energy.p`` -> ``mbd.4131``. This is the form in which the
+    same magnet is recognisable across configurations, where one may qualify a
+    name that another does not.
+    """
+    bare = strip_beam_suffix(name)
+    for qualifier in qualifiers:
+        suffix = f"_{qualifier}"
+        if bare.endswith(suffix):
+            return bare[: -len(suffix)]
+    return bare

@@ -7,6 +7,24 @@ catalogues from the Xsuite lattice models in
 The catalogue describes **hardware** — one row per physical magnet — not one beam's
 optics.
 
+> ### Which lattice layout this branch reads
+>
+> This branch exists for the lattice layout introduced in **`LCC_108.4.0`**: one
+> `fccee.json` at the top of the checkout holding **every energy and both beams**
+> as the lines `z_p`, `z_e`, `t_p`, `t_e`, with the strengths in separate
+> `strengths/optics_<e>.json` files loaded on top of it.
+>
+> It does **not** read the earlier layouts, which published one file per energy
+> and beam (`fccee_z.json`, `fccee_z_beam_2_electrons.json`). Those are on the
+> `catalogue-v2` branch, together with the `LCC_107` rule set and workbooks.
+>
+> The split is a branch rather than a switch because the element names changed
+> with the packaging: every element is now suffixed with its beam
+> (`qd0ar.0.p`), and the two conventions cannot both be true of one name. Only
+> the rules and catalogues for lattices this branch can load are shipped here.
+> See [docs/new-lattice-version.md](docs/new-lattice-version.md) for what the
+> port involved and what to do when the layout changes again.
+
 Five properties it is built to have:
 
 1. **Code and data are separate.** No FCC family name, prefix, marker name or IP name
@@ -38,11 +56,11 @@ python generate_catalogue.py --acc-models ../acc-models-fcc-ee -c t -o out_t --s
 
 One invocation builds **one beam**; without `-c` it builds every configuration
 the checkout contains. Output goes to
-`<acc-models>/lattices/<configuration>/magnet_catalogue` unless `-o` says
+`<acc-models>/magnet_catalogue/<configuration>` unless `-o` says
 otherwise.
 
-The rule set is chosen from the lattice's own `VERSION` file — `LCC_107.0.3`
-and `dev/LCC_107.0.2` both use `catalogue_rules/LCC_107`. A lattice with no
+The rule set is chosen from the lattice's own `VERSION` file — `LCC_108.4.0`
+and `dev/LCC_108.3.0` both use `catalogue_rules/LCC_108`. A lattice with no
 matching rule set is **refused**, listing what is available: the catalogue will
 not build one model with another model's rules. Override with `--rules` only if
 you mean to.
@@ -60,36 +78,6 @@ Each run writes, per configuration and beam:
 | `Magnet_catalogue_<c>_beam_<b>.txt` | the text catalogue, with `--views txt` |
 
 A full run of one energy and one beam takes about a minute.
-
-## Pre-generated catalogues
-
-If you only need to read a catalogue, it is already here — no checkout, no
-environment, no run:
-
-```text
-LCC_108/FCC_Magnet_Report_z_beam_1.xlsx
-LCC_108/validation_z_beam_1.txt
-```
-
-One directory per lattice model, holding every configuration and beam that
-model ships.
-
-The validation report sits beside each workbook, because a table is only worth
-as much as the report that came with it. Every workbook records the
-`rules_hash` it was built from on its cover sheet, so it can be traced to the
-rule files that produced it.
-
-| directory | configurations | beams |
-|---|---|---|
-| `LCC_107/` | z | 1 and 2 |
-| `LCC_108/` | z, t | 1 and 2 |
-
-Which configurations a lattice offers is a property of the acc-models branch,
-not of the catalogue: the LCC_107 branch used here carries z only. Each
-workbook's cover sheet records the exact lattice version it was built from.
-
-These are regenerated when the rules or the lattice change. If what you need is
-not here, generate it with the commands above.
 
 ## Known gaps
 
@@ -128,15 +116,18 @@ catalogue_rules/      data only, versioned with the lattice
   CHANGELOG.md        every rule change and its effect on the output
 generate_catalogue.py thin CLI: -c/--configuration z|w|h|t, --beam 1|2, --strict
 docs/
-  TESTS.md                             what the test suite checks
+  DECISIONS.md                         why it behaves as it does; what changed
+                                       from the old tables
   new-lattice-version.md               bringing up a new acc-models version
+  acc-models-001b-marker-proposal.md   proposed marker move, for acc-models
 tests/
   workbook_layout.json  the agreed sheet layout, asserted by the view tests
+MAINTAINERS           who owns the rules
 ```
 
 ## Output
 
-One directory per configuration, `lattices/<c>/magnet_catalogue/` by default:
+One directory per configuration, `magnet_catalogue/<c>/` by default:
 
 ```text
 magnets_<c>_beam_<b>.csv      one row per physical magnet
@@ -170,14 +161,19 @@ Point the generator at a checkout of `acc-models-fcc-ee`. It is **not** vendored
 
 ```bash
 git clone ssh://git@gitlab.cern.ch:7999/acc-models/fcc/acc-models-fcc-ee.git
-git -C acc-models-fcc-ee checkout LCC_107.0.3
+git -C acc-models-fcc-ee checkout LCC_108.4.0
 ```
 
-Two file layouts are supported:
+The lattice is a single file at the top of the checkout:
 
-- `LCC_107*`: `lattices/<e>/fccee_<e>.json`, line `fccee_p_ring`, **beam 1 only**.
-- `dev/*`: `fccee_<e>_beam_1_positrons.json` (`fccee_p_ring`) and
-  `fccee_<e>_beam_2_electrons.json` (`fccee_e_ring`).
+- `fccee.json` holds every energy and both beams, as the lines `z_p`, `z_e`,
+  `t_p`, `t_e` — positrons are beam 1, electrons beam 2.
+- `strengths/optics_<e>.json` holds that energy's strengths and is loaded onto
+  the line. Without it the geometry still loads and every gradient reads zero,
+  so the catalogue refuses such a line rather than publishing it.
+- Element names carry the beam, e.g. `qd0ar.0.p`.
+
+Which energies are available is read from the strengths files present.
 
 The lattice version string is read from `VERSION`.
 

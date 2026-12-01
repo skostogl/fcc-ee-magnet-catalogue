@@ -7,13 +7,19 @@ All FCC-ee-specific knowledge the catalogue uses. **Data only, no code.**
 ```text
 catalogue_rules/
   invariants.yaml     shared: what must hold for ANY FCC-ee lattice
-  LCC_107/            the seven rule files for the LCC_107 model
-  LCC_108/            …and for LCC_108, when it exists
+  LCC_108/            the seven rule files for the LCC_108 model
 ```
 
-The set is chosen from the lattice's own `VERSION`: `LCC_107.0.3` and
-`dev/LCC_107.0.2` both use `LCC_107/`, because the patch level does not change
-the rules. A model whose families change — `LCC_108` — gets its own set.
+The set is chosen from the lattice's own `VERSION`: `LCC_108.4.0` and
+`dev/LCC_108.3.0` both use `LCC_108/`, because the patch level does not change
+the rules. A model whose families change gets its own set. With a single set
+installed it is selected automatically, so `--rules` is only needed once a
+second one exists.
+
+Only sets for lattices this branch can actually load are shipped. `LCC_107/`
+was removed with the LCC_107 workbooks: the loader reads the single-file
+layout, so no LCC_107 lattice can be opened here, and a rule set that resolves
+from nothing claims support that does not exist.
 
 **The catalogue never substitutes another version's rules.** Point it at a
 lattice with no matching set and it stops, listing what exists and telling you
@@ -25,7 +31,7 @@ wrong rule set would look entirely plausible and be wrong.
 Step by step, with what to expect to differ:
 [docs/new-lattice-version.md](../docs/new-lattice-version.md). In short:
 
-1. `cp -r catalogue_rules/LCC_107 catalogue_rules/LCC_108`
+1. `cp -r catalogue_rules/LCC_108 catalogue_rules/LCC_109`
 2. Edit the seven files for the new families, type codes and exclusions.
 3. Build it and read the validation report. There is **nothing to baseline**:
    counts are reported as what the lattice contains, and the invariants are
@@ -112,9 +118,10 @@ different answer.
 
 If a magnet matches no rule, the output says so — `NOT YET DEFINED` for a name,
 an empty description — and the coverage report lists it. Do not guess a type
-code to make a report look clean. On `LCC_107.0.3` this affects 131 magnets in Z
-and 127 in W, H and T, all in the technical insertions, and the codes are owned
-by the naming-scheme owner, and are still to be assigned.
+code to make a report look clean. On `LCC_108.4.0` this affects 479 magnets in
+110 families in Z and 474 in 122 families in T, mostly in the technical
+insertions. The codes are owned by the naming-scheme owner and are still to be
+assigned.
 
 ## Decision switches
 

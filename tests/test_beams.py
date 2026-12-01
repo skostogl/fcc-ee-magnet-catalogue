@@ -31,7 +31,7 @@ from catalogue.lattice import LatticeError, resolve_layout
 @pytest.fixture(scope="module")
 def both_beams(acc_models_root: Path, catalogue_builds) -> dict:
     try:
-        resolve_layout(acc_models_root / "lattices", "z", beam=2)
+        resolve_layout(acc_models_root, "z", beam=2)
     except LatticeError:
         pytest.skip(
             "no beam-2 lattice in this checkout; the LCC_* tags ship beam 1 only"

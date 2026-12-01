@@ -199,6 +199,7 @@ SCHEMA: dict[str, dict[str, Any]] = {
         "optional": (
             "cell_numbering_types", "device_prefixes_to_skip",
             "arc_split_quad_polarity", "dipoles", "crab_sextupoles",
+            "name_qualifiers",
         ),
         "nested": {
             "cells": ("insertion_first", "ds_offset", "arc_offset"),

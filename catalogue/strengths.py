@@ -26,7 +26,7 @@ from typing import Any, Iterable
 import numpy as np
 
 from catalogue import rules
-from catalogue.lattice import LoadedLattice, family_of
+from catalogue.lattice import LoadedLattice, family_of, strip_beam_suffix
 
 # ─────────────────────────────────────────────────────────────────────────────
 # All FCC-ee data below comes from catalogue_rules/<version>/machine.yaml.
@@ -49,6 +49,33 @@ SURVEY_ORIGIN: str = _RULES.machine["survey"]["origin"]
 SURVEY_BEAM_2_MIRRORED: bool = bool(
     _RULES.machine["survey"].get("beam_2_mirrored", True)
 )
+
+#: Trailing name parts that say where a magnet sits, not what it is. Removed
+#: before the family is derived, so a magnet in a qualified region joins the
+#: family it is identical to instead of forming one of its own. Each carries
+#: the note that records the distinction in the comment column.
+_QUALIFIER_RULES: tuple[dict[str, str], ...] = tuple(
+    _RULES.naming.get("name_qualifiers", ())
+)
+NAME_QUALIFIERS: tuple[str, ...] = tuple(rule["name"] for rule in _QUALIFIER_RULES)
+QUALIFIER_NOTES: dict[str, str] = {
+    rule["name"]: rule["note"] for rule in _QUALIFIER_RULES
+}
+
+
+def qualifier_note(name: str) -> str:
+    """The note for a qualified element name, or empty when it carries none.
+
+    Stripping a qualifier makes the magnet's family right but loses what the
+    lattice was saying by qualifying it, so the reason is put back here. The
+    element's own name still carries the qualifier; this makes it legible
+    without having to know the naming convention.
+    """
+    bare = strip_beam_suffix(name)
+    for qualifier, note in QUALIFIER_NOTES.items():
+        if bare.endswith(f"_{qualifier}"):
+            return note
+    return ""
 
 
 def survey_theta0(beam: int, *, theta0: float = SURVEY_THETA0) -> float:
@@ -148,7 +175,7 @@ def magnet_rows(
         rows.append(
             {
                 "name": name,
-                "family": family_of(name),
+                "family": family_of(name, NAME_QUALIFIERS),
                 "element_type": element_type,
                 "s": float(s),
                 "length": strengths.length,
@@ -202,7 +229,7 @@ def multipole_rows(
         rows.append(
             {
                 "name": name,
-                "family": family_of(name),
+                "family": family_of(name, NAME_QUALIFIERS),
                 "multipole_type": multipole_type,
                 "s": float(s),
                 "length": float(getattr(element, "length", 0.0) or 0.0),

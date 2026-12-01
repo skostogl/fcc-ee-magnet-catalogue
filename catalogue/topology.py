@@ -33,7 +33,12 @@ from dataclasses import dataclass, field
 from typing import Sequence
 
 from catalogue import rules
-from catalogue.lattice import LoadedLattice, element_length, marker_positions
+from catalogue.lattice import (
+    LoadedLattice,
+    element_length,
+    marker_positions,
+    strip_beam_suffix,
+)
 
 # FCC-ee data below comes from topology.yaml and machine.yaml, read once.
 
@@ -132,8 +137,21 @@ def marker_kind(name: str) -> str | None:
 
 
 def ip_of(marker: str) -> str:
-    """``end_ds_start_arc_ipd`` -> ``ipd``."""
-    return marker.rsplit("_", 1)[-1]
+    """``end_ds_start_arc_ipd.p`` -> ``ipd``; the IP a marker belongs to.
+
+    The IP is found among the names declared in ``ip_sector`` rather than taken
+    as the last word, because a marker may carry a qualifier after it:
+    ``end_ds_start_straight_iph_high_energy`` belongs to ``iph``, and reading
+    the tail would invent an IP called ``energy``.
+    """
+    tokens = strip_beam_suffix(marker).split("_")
+    for token in reversed(tokens):
+        if token in IP_SECTOR:
+            return token
+    raise TopologyError(
+        f"marker {marker!r} names no known IP; topology.yaml declares "
+        f"{sorted(IP_SECTOR)}"
+    )
 
 
 #: Region kind -> the marker fragment that opens it, inverted from the rules.

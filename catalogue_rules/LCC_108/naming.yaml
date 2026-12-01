@@ -301,3 +301,21 @@ insertion_dipole_types:
 - {prefix: b7l,   type: MBE7}
 - {prefix: b7ra,  type: MBE7A}
 - {prefix: b7rb,  type: MBE7B}
+
+# Trailing name parts that record where a magnet sits rather than what it is.
+# Removed before the family is derived.
+#
+# The T lattice qualifies everything in the high-energy RF straight this way,
+# main dipoles and arc quadrupoles included: mbd.4131_high_energy carries the
+# same h and the same length as the other 6582 mbd, and qf2a_high_energy the
+# same k1 as qf2a. Left in place, each becomes a family of one with no type
+# code. Families that genuinely differ are unaffected, because their own name
+# survives the stripping: mbd0r_rf.3_high_energy -> MBD0R_RF, which has an
+# angle of its own.
+#
+# The qualifier is stripped from the family but kept in the catalogue: the note
+# goes in the comment column, so why the lattice distinguishes these magnets
+# survives in the tables rather than only in their element name.
+name_qualifiers:
+- name: high_energy
+  note: In the high-energy RF straight

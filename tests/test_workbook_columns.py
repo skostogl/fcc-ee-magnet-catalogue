@@ -290,7 +290,7 @@ def test_beam_2_headers_swap_the_beam_tokens(
     from catalogue.workbook_columns import BEAM_SPECIFIC_HEADINGS
 
     try:
-        resolve_layout(acc_models_root / "lattices", "z", beam=2)
+        resolve_layout(acc_models_root, "z", beam=2)
     except LatticeError:
         pytest.skip("no beam-2 lattice in this checkout")
 

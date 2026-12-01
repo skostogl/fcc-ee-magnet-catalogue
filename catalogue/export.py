@@ -8,8 +8,8 @@ module currently writes the primary tables only.)
 
 Each table is written as an ``xt.Table`` carrying scalar metadata — ``table``,
 ``version``, ``configuration``, ``line``, ``beam``, ``rules_hash`` and
-``timestamp`` — via ``to_tfs()`` and ``to_csv()``, in the style of
-``lattices/<e>/survey/survey_fccee_<e>_beam_1_positrons.tfs``.
+``timestamp`` — via ``to_tfs()`` and ``to_csv()``, in the style of the survey
+tables acc-models publishes alongside the lattice.
 
 ``rules_hash`` is what makes an output interpretable later: a table is only
 meaningful together with the rules that produced it.

@@ -4,17 +4,17 @@ acc-models-fcc-ee
 
 # Generated catalogue output. The committed tables live under lattices/<e>/ or
 # the configured output directory and are added deliberately, not by wildcard.
-# The LCC_*/ directories hold the published workbooks and are committed, so a
-# user can read a catalogue without generating one.
-#
 # Generated catalogue output. Derived from the lattice plus the rules, and
 # traceable via the rules_hash each table carries, so there is no reason to
 # commit it. The glob matters: out_b1/ and out_b2/ were tracked for a while
 # because only the bare `out/` was listed.
+catalogues/
 output/
 out/
 out_*/
 *.xlsx
+# The LCC_*/ directories hold the published workbooks and are committed, so a
+# bare *.xlsx would silently exclude the very files meant to ship.
 !LCC_*/*.xlsx
 
 # Python

@@ -51,6 +51,24 @@ def test_marker_kind_disambiguates_shared_prefixes() -> None:
 def test_ip_of() -> None:
     assert ip_of("end_ds_start_arc_ipd") == "ipd"
     assert ip_of("end_straight_start_ds_ipl") == "ipl"
+    assert ip_of("end_ds_start_arc_ipd.p") == "ipd"
+
+
+def test_ip_of_ignores_a_qualifier_after_the_ip() -> None:
+    """A marker may say more than which IP it is at.
+
+    The T lattice names IPH's straight markers ``..._iph_high_energy``. Reading
+    the IP off the tail would invent an IP called ``energy`` and leave IPH with
+    half its markers, which surfaces as an incomplete marker set rather than as
+    anything pointing at the name.
+    """
+    assert ip_of("end_ds_start_straight_iph_high_energy.p") == "iph"
+    assert ip_of("end_straight_start_ds_iph_high_energy") == "iph"
+
+
+def test_ip_of_rejects_a_marker_with_no_known_ip() -> None:
+    with pytest.raises(TopologyError, match="names no known IP"):
+        ip_of("end_ds_start_arc_ipz")
 
 
 def test_circular_midpoint_wraps() -> None:

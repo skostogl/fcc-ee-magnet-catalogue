@@ -44,6 +44,7 @@ from catalogue.strengths import (
     add_survey_columns,
     magnet_rows,
     multipole_rows,
+    qualifier_note,
     survey_theta0,
 )
 from catalogue import validate as validate_module
@@ -184,7 +185,7 @@ def build(
         row["region"] = region_of(row["name"], row["s"])
         row["circuit_region"] = circuit_region_of(row["name"], row["s"])
         row["description"] = describe(row["family"], row["element_type"])
-        row["comment"] = ""
+        row["comment"] = qualifier_note(row["name"])
 
     log("  circuits")
     assignment = circuits_module.assign_circuits(rows, topology.arc_order)
@@ -198,7 +199,10 @@ def build(
         row["additional_circuit"] = additional.get(row["name"], "")
         note = assignment.comments.get(row["name"])
         if note:
-            row["comment"] = note
+            # Both can apply at once: the RF-adjacent septa candidates sit in
+            # the qualified straight, so a note must join the other rather
+            # than replace it.
+            row["comment"] = f"{row['comment']}; {note}" if row["comment"] else note
 
     log("  devices")
     devices = device_rows(loaded, names, lambda s: "")

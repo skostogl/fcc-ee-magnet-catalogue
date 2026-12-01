@@ -35,16 +35,42 @@ prefixes:
     code: MCV
 same_girder_max_distance: 3.0
 excluded_quad_prefixes:
-  Horizontal Corrector: []
-  Vertical Corrector: []
-  BPM:
+  # The twelve final-doublet families carry no corrector of either plane on
+  # LCC_108.4.0 -- 48 quadrupoles, the same set in Z and T. They do carry BPMs.
+  # On LCC_108.3.0 they had correctors, so these entries are new; shorten the
+  # list again if acc-models restores them.
+  Horizontal Corrector:
+  - qd0al
+  - qd0ar
   - qd0bl
   - qd0br
-  - qd0cl
-  - qd0cr
+  - qf1al
+  - qf1ar
   - qf1bl
   - qf1br
   - qf1cl
   - qf1cr
   - qf1dl
   - qf1dr
+  Vertical Corrector:
+  - qd0al
+  - qd0ar
+  - qd0bl
+  - qd0br
+  - qf1al
+  - qf1ar
+  - qf1bl
+  - qf1br
+  - qf1cl
+  - qf1cr
+  - qf1dl
+  - qf1dr
+  # Only these four lack a BPM, 16 quadrupoles. The list used to name ten
+  # families: qd0bl, qd0br, qf1dl and qf1dr have since gained BPMs, and
+  # qd0cl/qd0cr are not in this lattice at all. An entry with no matching gap
+  # hides the gap that appears if a BPM is later removed.
+  BPM:
+  - qf1bl
+  - qf1br
+  - qf1cl
+  - qf1cr

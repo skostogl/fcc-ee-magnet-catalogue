@@ -135,7 +135,7 @@ def available_configurations(acc_models_root: Path) -> tuple[str, ...]:
     """
     from catalogue.lattice import discover_configurations
 
-    return tuple(discover_configurations(acc_models_root / "lattices"))
+    return tuple(discover_configurations(acc_models_root))
 
 
 @pytest.fixture(scope="session")

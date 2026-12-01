@@ -49,7 +49,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "-o", "--output", type=Path, default=None,
-        help="output directory (default: <acc-models>/lattices/<c>/magnet_catalogue)",
+        help="output directory (default: <acc-models>/magnet_catalogue/<c>)",
     )
     parser.add_argument(
         "--rules", type=Path, default=None,
@@ -77,7 +77,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def default_output_dir(acc_models: Path, configuration: str) -> Path:
-    return acc_models / "lattices" / configuration / "magnet_catalogue"
+    """Per-configuration output directory.
+
+    The lattice is a single file at the checkout root, so there is no
+    per-energy directory to write beside any more.
+    """
+    return acc_models / "magnet_catalogue" / configuration
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -88,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.configuration:
             configurations = [args.configuration]
         else:
-            configurations = discover_configurations(args.acc_models / "lattices")
+            configurations = discover_configurations(args.acc_models)
             if verbose:
                 print(
                     "building configurations: "

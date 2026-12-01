@@ -1,6 +1,6 @@
 ==============================================================================
 FCC-ee magnet catalogue - validation report
-configuration Z  beam 2  lattice dev/LCC_108.3.0  rules 8f328ab
+configuration Z  beam 2  lattice LCC_108.4.0  rules sha256:de102eb15714
 ==============================================================================
 
 0 failures, 3 warnings
@@ -9,38 +9,38 @@ configuration Z  beam 2  lattice dev/LCC_108.3.0  rules 8f328ab
 --------------------
 [   ] 32 region boundaries, with the magnet either side
         region | marker | magnet before | type | magnet after | type
-        DS1R | end_straight_start_ds_ipa | qf9m.0 | Quadrupole | mbd.0 | RBend
-        ARC18 | end_ds_start_arc_ipa | mbd.68 | RBend | qd1am.0 | Quadrupole
-        DS8L | end_arc_start_ds_ipl | qd1am.26 | Quadrupole | mbd.771 | RBend
-        INS8 | end_ds_start_straight_ipl | qd6d.0 | Quadrupole | qf7d.0 | Quadrupole
-        DS8R | end_straight_start_ds_ipl | qf7d.1 | Quadrupole | mbd.840 | RBend
-        ARC87 | end_ds_start_arc_ipl | mbd.908 | RBend | qd1am.28 | Quadrupole
-        DS7L | end_arc_start_ds_ipj | qd1am.54 | Quadrupole | mbd.1611 | RBend
-        INS7 | end_ds_start_straight_ipj | qd8m.1 | Quadrupole | qf9m.1 | Quadrupole
-        DS7R | end_straight_start_ds_ipj | qf9m.2 | Quadrupole | mbd.1680 | RBend
-        ARC76 | end_ds_start_arc_ipj | mbd.1748 | RBend | qd1am.56 | Quadrupole
-        DS6L | end_arc_start_ds_iph | qd1am.82 | Quadrupole | mbd.2451 | RBend
-        INS6 | end_ds_start_straight_iph | qf5f.0 | Quadrupole | qd6f.0 | Quadrupole
-        DS6R | end_straight_start_ds_iph | qd6f.1 | Quadrupole | mbd3r_rf.0 | RBend
-        ARC65 | end_ds_start_arc_iph | mbd.2531 | RBend | qd1am.84 | Quadrupole
-        DS5L | end_arc_start_ds_ipg | qd1am.110 | Quadrupole | mbd.3234 | RBend
-        INS5 | end_ds_start_straight_ipg | qd8m.3 | Quadrupole | qf9m.3 | Quadrupole
-        DS5R | end_straight_start_ds_ipg | qf9m.4 | Quadrupole | mbd.3303 | RBend
-        ARC54 | end_ds_start_arc_ipg | mbd.3371 | RBend | qd1am.112 | Quadrupole
-        DS4L | end_arc_start_ds_ipf | qd1am.138 | Quadrupole | mbd.4074 | RBend
-        INS4 | end_ds_start_straight_ipf | qd6c.0 | Quadrupole | qf7c.0 | Quadrupole
-        DS4R | end_straight_start_ds_ipf | qf7c.1 | Quadrupole | mbd.4143 | RBend
-        ARC43 | end_ds_start_arc_ipf | mbd.4211 | RBend | qd1am.140 | Quadrupole
-        DS3L | end_arc_start_ds_ipd | qd1am.166 | Quadrupole | mbd.4914 | RBend
-        INS3 | end_ds_start_straight_ipd | qd8m.5 | Quadrupole | qf9m.5 | Quadrupole
-        DS3R | end_straight_start_ds_ipd | qf9m.6 | Quadrupole | mbd.4983 | RBend
-        ARC32 | end_ds_start_arc_ipd | mbd.5051 | RBend | qd1am.168 | Quadrupole
-        DS2L | end_arc_start_ds_ipb | qd1am.194 | Quadrupole | mbd.5754 | RBend
-        INS2 | end_ds_start_straight_ipb | qd6j | Quadrupole | qf7j | Quadrupole
-        DS2R | end_straight_start_ds_ipb | qf7i | Quadrupole | mbd.5823 | RBend
-        ARC21 | end_ds_start_arc_ipb | mbd.5891 | RBend | qd1am.196 | Quadrupole
-        DS1L | end_arc_start_ds_ipa | qd1am.222 | Quadrupole | mbd.6594 | RBend
-        INS1 | end_ds_start_straight_ipa | qd8m.7 | Quadrupole | qf9m.7 | Quadrupole
+        DS1R | end_straight_start_ds_ipa.e | qf9m.0.e | Quadrupole | mbd.0.e | RBend
+        ARC18 | end_ds_start_arc_ipa.e | mbd.68.e | RBend | qd1am.0.e | Quadrupole
+        DS8L | end_arc_start_ds_ipl.e | qd1am.26.e | Quadrupole | mbd.771.e | RBend
+        INS8 | end_ds_start_straight_ipl.e | qd6d.0.e | Quadrupole | qf7d.0.e | Quadrupole
+        DS8R | end_straight_start_ds_ipl.e | qf7d.1.e | Quadrupole | mbd.840.e | RBend
+        ARC87 | end_ds_start_arc_ipl.e | mbd.908.e | RBend | qd1am.28.e | Quadrupole
+        DS7L | end_arc_start_ds_ipj.e | qd1am.54.e | Quadrupole | mbd.1611.e | RBend
+        INS7 | end_ds_start_straight_ipj.e | qd8m.1.e | Quadrupole | qf9m.1.e | Quadrupole
+        DS7R | end_straight_start_ds_ipj.e | qf9m.2.e | Quadrupole | mbd.1680.e | RBend
+        ARC76 | end_ds_start_arc_ipj.e | mbd.1748.e | RBend | qd1am.56.e | Quadrupole
+        DS6L | end_arc_start_ds_iph.e | qd1am.82.e | Quadrupole | mbd.2451.e | RBend
+        INS6 | end_ds_start_straight_iph.e | qf5f.0.e | Quadrupole | qd6f.0.e | Quadrupole
+        DS6R | end_straight_start_ds_iph.e | qd6f.1.e | Quadrupole | mbd3r_rf.0.e | RBend
+        ARC65 | end_ds_start_arc_iph.e | mbd.2531.e | RBend | qd1am.84.e | Quadrupole
+        DS5L | end_arc_start_ds_ipg.e | qd1am.110.e | Quadrupole | mbd.3234.e | RBend
+        INS5 | end_ds_start_straight_ipg.e | qd8m.3.e | Quadrupole | qf9m.3.e | Quadrupole
+        DS5R | end_straight_start_ds_ipg.e | qf9m.4.e | Quadrupole | mbd.3303.e | RBend
+        ARC54 | end_ds_start_arc_ipg.e | mbd.3371.e | RBend | qd1am.112.e | Quadrupole
+        DS4L | end_arc_start_ds_ipf.e | qd1am.138.e | Quadrupole | mbd.4074.e | RBend
+        INS4 | end_ds_start_straight_ipf.e | qd6c.0.e | Quadrupole | qf7c.0.e | Quadrupole
+        DS4R | end_straight_start_ds_ipf.e | qf7c.1.e | Quadrupole | mbd.4143.e | RBend
+        ARC43 | end_ds_start_arc_ipf.e | mbd.4211.e | RBend | qd1am.140.e | Quadrupole
+        DS3L | end_arc_start_ds_ipd.e | qd1am.166.e | Quadrupole | mbd.4914.e | RBend
+        INS3 | end_ds_start_straight_ipd.e | qd8m.5.e | Quadrupole | qf9m.5.e | Quadrupole
+        DS3R | end_straight_start_ds_ipd.e | qf9m.6.e | Quadrupole | mbd.4983.e | RBend
+        ARC32 | end_ds_start_arc_ipd.e | mbd.5051.e | RBend | qd1am.168.e | Quadrupole
+        DS2L | end_arc_start_ds_ipb.e | qd1am.194.e | Quadrupole | mbd.5754.e | RBend
+        INS2 | end_ds_start_straight_ipb.e | qd6j.e | Quadrupole | qf7j.e | Quadrupole
+        DS2R | end_straight_start_ds_ipb.e | qf7i.e | Quadrupole | mbd.5823.e | RBend
+        ARC21 | end_ds_start_arc_ipb.e | mbd.5891.e | RBend | qd1am.196.e | Quadrupole
+        DS1L | end_arc_start_ds_ipa.e | qd1am.222.e | Quadrupole | mbd.6594.e | RBend
+        INS1 | end_ds_start_straight_ipa.e | qd8m.7.e | Quadrupole | qf9m.7.e | Quadrupole
 
 [   ] all 8 straights present, in ring order
 
@@ -69,14 +69,14 @@ configuration Z  beam 2  lattice dev/LCC_108.3.0  rules 8f328ab
 
 [   ] arc split at the nearest qf main quadrupole ['qf2a']
         arc | split at | distance from arc centre (m)
-        ARC_ipa_ipl | qf2a.66 | 1.25
-        ARC_ipl_ipj | qf2a.199 | 1.25
-        ARC_ipj_iph | qf2a.332 | 1.25
-        ARC_iph_ipg | qf2a.465 | 1.25
-        ARC_ipg_ipf | qf2a.598 | 1.25
-        ARC_ipf_ipd | qf2a.731 | 1.25
-        ARC_ipd_ipb | qf2a.864 | 1.25
-        ARC_ipb_ipa | qf2a.997 | 1.25
+        ARC_ipa_ipl | qf2a.66.e | 1.25
+        ARC_ipl_ipj | qf2a.199.e | 1.25
+        ARC_ipj_iph | qf2a.332.e | 1.25
+        ARC_iph_ipg | qf2a.465.e | 1.25
+        ARC_ipg_ipf | qf2a.598.e | 1.25
+        ARC_ipf_ipd | qf2a.731.e | 1.25
+        ARC_ipd_ipb | qf2a.864.e | 1.25
+        ARC_ipb_ipa | qf2a.997.e | 1.25
 
 [   ] all 2 additional-circuit rules matched something
         rule | magnets | circuits | no type code yet | example
@@ -85,9 +85,9 @@ configuration Z  beam 2  lattice dev/LCC_108.3.0  rules 8f328ab
 
 [   ] device totals
         device | count
-        BPM | 2631
-        Horizontal Corrector | 2663
-        Vertical Corrector | 2663
+        BPM | 2647
+        Horizontal Corrector | 2615
+        Vertical Corrector | 2615
 
 [   ] total bending angle -6.283185305 rad = -1.000000000 turns, expected 1 in magnitude within 1e-06 relative
 
@@ -283,81 +283,81 @@ configuration Z  beam 2  lattice dev/LCC_108.3.0  rules 8f328ab
 
 [   ] 30 RF-adjacent DS dipoles flagged as possible separation dipoles, selected by position so the set is the same at every energy. Whether they are septa is not yet decided
         magnet
-        mbd.2493
-        mbd.2494
-        mbd.2495
-        mbd.2496
-        mbd.2497
-        mbd.2498
-        mbd.2499
-        mbd.2500
-        mbd.2501
-        mbd.2502
-        mbd.2503
-        mbd.2504
-        mbd1l_rf
-        mbd1r_rf
-        mbd2l_rf.0
-        mbd2l_rf.1
-        mbd2l_rf.2
-        mbd2l_rf.3
-        mbd2l_rf.4
-        mbd2r_rf.0
-        mbd2r_rf.1
-        mbd2r_rf.2
-        mbd2r_rf.3
-        mbd2r_rf.4
-        mbd3l_rf.0
-        mbd3l_rf.1
-        mbd3l_rf.2
-        mbd3r_rf.0
-        mbd3r_rf.1
-        mbd3r_rf.2
+        mbd.2493.e
+        mbd.2494.e
+        mbd.2495.e
+        mbd.2496.e
+        mbd.2497.e
+        mbd.2498.e
+        mbd.2499.e
+        mbd.2500.e
+        mbd.2501.e
+        mbd.2502.e
+        mbd.2503.e
+        mbd.2504.e
+        mbd1l_rf.e
+        mbd1r_rf.e
+        mbd2l_rf.0.e
+        mbd2l_rf.1.e
+        mbd2l_rf.2.e
+        mbd2l_rf.3.e
+        mbd2l_rf.4.e
+        mbd2r_rf.0.e
+        mbd2r_rf.1.e
+        mbd2r_rf.2.e
+        mbd2r_rf.3.e
+        mbd2r_rf.4.e
+        mbd3l_rf.0.e
+        mbd3l_rf.1.e
+        mbd3l_rf.2.e
+        mbd3r_rf.0.e
+        mbd3r_rf.1.e
+        mbd3r_rf.2.e
 
 [   ] 42 main-circuit dipoles carry a dedicated trim note. The note is a temporary stand-in for a trim column.
 
 [WARN] 51 new names are shared by more than three dipoles. One name per half-cell normally means three.
         new name | count | magnets
-        MB.A2L2 | 6 | mbd1_injb.0, mbd1_injb.1, mbd1_injb.2, mbd2_injb.0, mbd2_inj
-        MB.A2R2 | 6 | mbd1_injb.3, mbd1_injb.4, mbd1_injb.5, mbd2_injb.3, mbd2_inj
-        MBE6.26R1 | 4 | b6r.1, b6r.2, b6r.3, b6r.4
-        MBE6.26R3 | 4 | b6r.31, b6r.32, b6r.33, b6r.34
-        MBE6.26R5 | 4 | b6r.21, b6r.22, b6r.23, b6r.24
-        MBE6.26R7 | 4 | b6r.11, b6r.12, b6r.13, b6r.14
-        MBE6.27R1 | 4 | b6r.5, b6r.6, b6r.7, b6r.8
-        MBE6.27R3 | 4 | b6r.35, b6r.36, b6r.37, b6r.38
-        MBE6.27R5 | 4 | b6r.25, b6r.26, b6r.27, b6r.28
-        MBE6.27R7 | 4 | b6r.15, b6r.16, b6r.17, b6r.18
-        MBS.2L2 | 4 | vsei1b.0, vsei1b.1, vsei2b.0, vsei2b.1
-        NOT YET DEFINED.10L1 | 7 | b1l.42, b2l.18, b2l.19, b2l.20, b2l.21, b2l.22, b2l.23
-        NOT YET DEFINED.10L3 | 7 | b1l.28, b2l.12, b2l.13, b2l.14, b2l.15, b2l.16, b2l.17
-        NOT YET DEFINED.10L5 | 7 | b1l.14, b2l.10, b2l.11, b2l.6, b2l.7, b2l.8, b2l.9
-        NOT YET DEFINED.10L7 | 7 | b1l.0, b2l.0, b2l.1, b2l.2, b2l.3, b2l.4, b2l.5
-        NOT YET DEFINED.19R1 | 4 | b4r.0, b4r.1, b4r.2, b4r.3
-        NOT YET DEFINED.19R3 | 4 | b4r.12, b4r.13, b4r.14, b4r.15
-        NOT YET DEFINED.19R5 | 4 | b4r.10, b4r.11, b4r.8, b4r.9
-        NOT YET DEFINED.19R7 | 4 | b4r.4, b4r.5, b4r.6, b4r.7
-        NOT YET DEFINED.20L1 | 4 | b4l.15, b4l.16, b4l.17, b4l.18
-        NOT YET DEFINED.20L3 | 4 | b4l.10, b4l.11, b4l.12, b4l.13
-        NOT YET DEFINED.20L5 | 4 | b4l.5, b4l.6, b4l.7, b4l.8
-        NOT YET DEFINED.20L7 | 4 | b4l.0, b4l.1, b4l.2, b4l.3
-        NOT YET DEFINED.21R1 | 4 | b5r.0, b5r.1, b5r.2, b5r.3
-        NOT YET DEFINED.21R3 | 4 | b5r.30, b5r.31, b5r.32, b5r.33
-        NOT YET DEFINED.21R5 | 4 | b5r.20, b5r.21, b5r.22, b5r.23
-        NOT YET DEFINED.21R7 | 4 | b5r.10, b5r.11, b5r.12, b5r.13
-        NOT YET DEFINED.22R1 | 4 | b5r.4, b5r.5, b5r.6, b5r.7
-        NOT YET DEFINED.22R3 | 4 | b5r.34, b5r.35, b5r.36, b5r.37
-        NOT YET DEFINED.22R5 | 4 | b5r.24, b5r.25, b5r.26, b5r.27
-        NOT YET DEFINED.22R7 | 4 | b5r.14, b5r.15, b5r.16, b5r.17
-        NOT YET DEFINED.31R1 | 4 | b7r.0, b7r.1, b7r.2, b7r.3
-        NOT YET DEFINED.31R3 | 4 | b7r.18, b7r.19, b7r.20, b7r.21
-        NOT YET DEFINED.31R5 | 4 | b7r.12, b7r.13, b7r.14, b7r.15
-        NOT YET DEFINED.31R7 | 4 | b7r.6, b7r.7, b7r.8, b7r.9
-        NOT YET DEFINED.6L1 | 5 | bsl.19, bsl.20, bsl.21, bsl.22, bsl.23
-        NOT YET DEFINED.6L3 | 5 | bsl.13, bsl.14, bsl.15, bsl.16, bsl.17
-        NOT YET DEFINED.6L5 | 5 | bsl.10, bsl.11, bsl.7, bsl.8, bsl.9
-        NOT YET DEFINED.6L7 | 5 | bsl.1, bsl.2, bsl.3, bsl.4, bsl.5
-        NOT YET DEFINED.7L1 | 4 | b1l.53, b1l.54, b1l.55, bsl.18
+        MB.A2L2 | 6 | mbd1_injb.0.e, mbd1_injb.1.e, mbd1_injb.2.e, mbd2_injb.0.e, 
+        MB.A2R2 | 6 | mbd1_injb.3.e, mbd1_injb.4.e, mbd1_injb.5.e, mbd2_injb.3.e, 
+        MBE6.26R1 | 4 | b6r.1.e, b6r.2.e, b6r.3.e, b6r.4.e
+        MBE6.26R3 | 4 | b6r.31.e, b6r.32.e, b6r.33.e, b6r.34.e
+        MBE6.26R5 | 4 | b6r.21.e, b6r.22.e, b6r.23.e, b6r.24.e
+        MBE6.26R7 | 4 | b6r.11.e, b6r.12.e, b6r.13.e, b6r.14.e
+        MBE6.27R1 | 4 | b6r.5.e, b6r.6.e, b6r.7.e, b6r.8.e
+        MBE6.27R3 | 4 | b6r.35.e, b6r.36.e, b6r.37.e, b6r.38.e
+        MBE6.27R5 | 4 | b6r.25.e, b6r.26.e, b6r.27.e, b6r.28.e
+        MBE6.27R7 | 4 | b6r.15.e, b6r.16.e, b6r.17.e, b6r.18.e
+        MBS.2L2 | 4 | vsei1b.0.e, vsei1b.1.e, vsei2b.0.e, vsei2b.1.e
+        NOT YET DEFINED.10L1 | 7 | b1l.42.e, b2l.18.e, b2l.19.e, b2l.20.e, b2l.21.e, b2l.22.e, 
+        NOT YET DEFINED.10L3 | 7 | b1l.28.e, b2l.12.e, b2l.13.e, b2l.14.e, b2l.15.e, b2l.16.e, 
+        NOT YET DEFINED.10L5 | 7 | b1l.14.e, b2l.10.e, b2l.11.e, b2l.6.e, b2l.7.e, b2l.8.e, b2l
+        NOT YET DEFINED.10L7 | 7 | b1l.0.e, b2l.0.e, b2l.1.e, b2l.2.e, b2l.3.e, b2l.4.e, b2l.5.
+        NOT YET DEFINED.19R1 | 4 | b4r.0.e, b4r.1.e, b4r.2.e, b4r.3.e
+        NOT YET DEFINED.19R3 | 4 | b4r.12.e, b4r.13.e, b4r.14.e, b4r.15.e
+        NOT YET DEFINED.19R5 | 4 | b4r.10.e, b4r.11.e, b4r.8.e, b4r.9.e
+        NOT YET DEFINED.19R7 | 4 | b4r.4.e, b4r.5.e, b4r.6.e, b4r.7.e
+        NOT YET DEFINED.20L1 | 4 | b4l.15.e, b4l.16.e, b4l.17.e, b4l.18.e
+        NOT YET DEFINED.20L3 | 4 | b4l.10.e, b4l.11.e, b4l.12.e, b4l.13.e
+        NOT YET DEFINED.20L5 | 4 | b4l.5.e, b4l.6.e, b4l.7.e, b4l.8.e
+        NOT YET DEFINED.20L7 | 4 | b4l.0.e, b4l.1.e, b4l.2.e, b4l.3.e
+        NOT YET DEFINED.21R1 | 4 | b5r.0.e, b5r.1.e, b5r.2.e, b5r.3.e
+        NOT YET DEFINED.21R3 | 4 | b5r.30.e, b5r.31.e, b5r.32.e, b5r.33.e
+        NOT YET DEFINED.21R5 | 4 | b5r.20.e, b5r.21.e, b5r.22.e, b5r.23.e
+        NOT YET DEFINED.21R7 | 4 | b5r.10.e, b5r.11.e, b5r.12.e, b5r.13.e
+        NOT YET DEFINED.22R1 | 4 | b5r.4.e, b5r.5.e, b5r.6.e, b5r.7.e
+        NOT YET DEFINED.22R3 | 4 | b5r.34.e, b5r.35.e, b5r.36.e, b5r.37.e
+        NOT YET DEFINED.22R5 | 4 | b5r.24.e, b5r.25.e, b5r.26.e, b5r.27.e
+        NOT YET DEFINED.22R7 | 4 | b5r.14.e, b5r.15.e, b5r.16.e, b5r.17.e
+        NOT YET DEFINED.31R1 | 4 | b7r.0.e, b7r.1.e, b7r.2.e, b7r.3.e
+        NOT YET DEFINED.31R3 | 4 | b7r.18.e, b7r.19.e, b7r.20.e, b7r.21.e
+        NOT YET DEFINED.31R5 | 4 | b7r.12.e, b7r.13.e, b7r.14.e, b7r.15.e
+        NOT YET DEFINED.31R7 | 4 | b7r.6.e, b7r.7.e, b7r.8.e, b7r.9.e
+        NOT YET DEFINED.6L1 | 5 | bsl.19.e, bsl.20.e, bsl.21.e, bsl.22.e, bsl.23.e
+        NOT YET DEFINED.6L3 | 5 | bsl.13.e, bsl.14.e, bsl.15.e, bsl.16.e, bsl.17.e
+        NOT YET DEFINED.6L5 | 5 | bsl.10.e, bsl.11.e, bsl.7.e, bsl.8.e, bsl.9.e
+        NOT YET DEFINED.6L7 | 5 | bsl.1.e, bsl.2.e, bsl.3.e, bsl.4.e, bsl.5.e
+        NOT YET DEFINED.7L1 | 4 | b1l.53.e, b1l.54.e, b1l.55.e, bsl.18.e
         ... 11 more rows
 
 [   ] no description rule is shadowed

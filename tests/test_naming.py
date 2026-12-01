@@ -16,6 +16,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from catalogue.lattice import bare_name
 from catalogue.naming import (
     ARC_CELL_OFFSET,
     DS_CELL_OFFSET,
@@ -211,9 +212,21 @@ def test_undefined_families_are_reportable(built_names: dict) -> None:
 
 
 def test_straddler_is_named_on_the_right_side(built_names: dict) -> None:
-    """D6: qd18f.0 takes an R name in W/H/T, and stays L in Z."""
+    """D6: qd18f.0 takes an R name in W/H/T, and stays L in Z.
+
+    Looked up by the bare name: the lattice calls it ``qd18f.0.p``, and in the
+    configurations whose high-energy RF straight it sits in,
+    ``qd18f.0_high_energy.p``.
+    """
+    from catalogue.strengths import NAME_QUALIFIERS
+
     for configuration, (_, _, names) in built_names.items():
-        name = names["qd18f.0"]
+        key = next(
+            (k for k in names if bare_name(k, NAME_QUALIFIERS) == "qd18f.0"),
+            None,
+        )
+        assert key is not None, f"{configuration}: the straddler is not in the names"
+        name = names[key]
         if configuration == "z":
             assert name.endswith("L6"), f"z: {name}"
         else:
