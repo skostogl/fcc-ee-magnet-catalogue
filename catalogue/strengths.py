@@ -198,23 +198,32 @@ def magnet_rows(
 def multipole_rows(
     loaded: LoadedLattice, *, zero: float = MULTIPOLE_ZERO
 ) -> list[dict[str, Any]]:
-    """Thin octupoles and decapoles that are actually powered.
+    """Octupoles and decapoles that are actually powered.
 
-    ``Multipole`` elements carry integrated strengths in ``knl``. Only the
-    octupole (``knl[3]``) and decapole (``knl[4]``) orders are catalogued; an
-    element with neither is a placeholder and is skipped.
+    Two kinds of element are catalogued. Thin ``Multipole`` elements carry
+    integrated strengths in ``knl``: the octupole (``knl[3]``) and decapole
+    (``knl[4]``) orders are taken. Thick ``Octupole`` elements (introduced in
+    LCC_108) carry a gradient ``k3``; their integrated strength is
+    ``k3 * length``. An element with no strength is a placeholder and is
+    skipped.
     """
     table = loaded.table
     rows: list[dict[str, Any]] = []
 
     for name, s, element_type in zip(table.name, table.s, table.element_type):
-        if str(element_type) != "Multipole":
+        element_type = str(element_type)
+        if element_type not in ("Multipole", "Octupole"):
             continue
         name = str(name)
         element = loaded.line[name]
-        knl = np.asarray(getattr(element, "knl", []), dtype=float)
-        k3l = float(knl[3]) if len(knl) > 3 else 0.0
-        k4l = float(knl[4]) if len(knl) > 4 else 0.0
+        if element_type == "Octupole":
+            length = float(getattr(element, "length", 0.0) or 0.0)
+            k3l = float(getattr(element, "k3", 0.0) or 0.0) * length
+            k4l = 0.0
+        else:
+            knl = np.asarray(getattr(element, "knl", []), dtype=float)
+            k3l = float(knl[3]) if len(knl) > 3 else 0.0
+            k4l = float(knl[4]) if len(knl) > 4 else 0.0
 
         if abs(k3l) <= zero and abs(k4l) <= zero:
             continue

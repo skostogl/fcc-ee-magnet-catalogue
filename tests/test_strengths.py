@@ -149,6 +149,27 @@ def test_multipole_classification(loaded_lattices) -> None:
             assert row["multipole_type"] == expected
 
 
+def test_thick_octupoles_are_catalogued(loaded_lattices) -> None:
+    """Every powered thick ``Octupole`` element is listed, with k3l = k3 * length.
+
+    Thick octupoles are a separate element class from the thin ``Multipole``
+    octupoles; they were once dropped because only ``Multipole`` was read.
+    """
+    for configuration, loaded in loaded_lattices.items():
+        rows = {row["name"]: row for row in multipole_rows(loaded)}
+        for name, element_type in zip(loaded.table.name, loaded.table.element_type):
+            if str(element_type) != "Octupole":
+                continue
+            element = loaded.line[str(name)]
+            expected = float(element.k3) * float(element.length)
+            if abs(expected) <= 1e-15:
+                assert str(name) not in rows, f"{configuration}: unpowered {name} kept"
+                continue
+            assert str(name) in rows, f"{configuration}: {name} missing"
+            assert rows[str(name)]["k3l"] == pytest.approx(expected, rel=1e-12)
+            assert rows[str(name)]["multipole_type"] == "Octupole"
+
+
 def test_survey_origin_is_at_zero(built_rows: dict, loaded_lattices) -> None:
     """The survey columns are shifted so ipa sits at the origin."""
     for configuration, rows in built_rows.items():

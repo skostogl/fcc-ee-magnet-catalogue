@@ -1,6 +1,6 @@
 ==============================================================================
 FCC-ee magnet catalogue - validation report
-configuration Z  beam 1  lattice LCC_108.4.0  rules sha256:de102eb15714
+configuration Z  beam 1  lattice LCC_108.4.0  rules 29f63fb
 ==============================================================================
 
 0 failures, 3 warnings
