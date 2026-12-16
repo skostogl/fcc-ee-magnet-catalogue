@@ -12,12 +12,14 @@ legacy region boundaries that D9 moves.
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
 
 from catalogue.lattice import bare_name
 from catalogue.naming import (
+    _assign_cells,
     ARC_CELL_OFFSET,
     DS_CELL_OFFSET,
     INSERTION_FIRST_CELL,
@@ -25,9 +27,11 @@ from catalogue.naming import (
     arc_definitions,
     build_names,
     crab_sextupole_type,
-    dipole_letter,
+    beam_name,
+    letter_dipoles,
     format_name,
     scheme3_name,
+    spacing_codes,
     type_from_prefix,
     undefined_families,
 )
@@ -61,13 +65,64 @@ def test_format_name_with_and_without_letter() -> None:
     assert format_name("MB", 41, "R", 1, "A") == "MB.A41R1"
 
 
-def test_dipole_letter_from_suffix() -> None:
-    assert dipole_letter("mbda.17") == "A"
-    assert dipole_letter("mbdb.17") == "B"
-    assert dipole_letter("mbdc.17") == "C"
-    # A digit or other character after the prefix means the default letter.
-    assert dipole_letter("mbd.1680") == "A"
-    assert dipole_letter("mbd1r_rf.0") == "A"
+def test_dipoles_of_a_half_cell_are_lettered_in_order() -> None:
+    names = {
+        "mbd.0": "MB.A41R1", "mbd.1": "MB.A41R1", "mbd.2": "MB.A41R1",
+        "mbd.3": "MB.A42R1", "qd1a.0": "MQD.41R1",
+    }
+    order = ["mbd.0", "mbd.1", "mbd.2", "mbd.3"]
+    assert letter_dipoles(names, order) == {
+        "mbd.0": "MB.A41R1", "mbd.1": "MB.B41R1", "mbd.2": "MB.C41R1",
+        "mbd.3": "MB.A42R1", "qd1a.0": "MQD.41R1",
+    }
+    assert letter_dipoles(names, order[::-1])["mbd.0"] == "MB.C41R1"
+
+
+def test_insertion_dipole_types_are_lettered_per_type() -> None:
+    """MBX and MBS dipoles of one cell get A, B, C, and each type counts alone."""
+    names = {
+        "b3l.0": "MBX.A14L1", "b3l.1": "MBX.A14L1", "b3l.2": "MBX.A14L1",
+        "vsei1": "MBS.A14L1", "dogl_rf.0": "MB.A14L1",
+    }
+    order = ["b3l.0", "vsei1", "b3l.1", "dogl_rf.0", "b3l.2"]
+    assert letter_dipoles(names, order) == {
+        "b3l.0": "MBX.A14L1", "b3l.1": "MBX.B14L1", "b3l.2": "MBX.C14L1",
+        "vsei1": "MBS.A14L1", "dogl_rf.0": "MB.A14L1",
+    }
+
+
+def test_a_type_that_is_not_lettered_keeps_its_name() -> None:
+    names = {"anything": "MQM.14L1", "other": "MSX.A14L1"}
+    assert letter_dipoles(names, ["anything", "other"]) == names
+
+
+def test_beam_suffix_and_side_as_beam_1_sees_it() -> None:
+    assert beam_name("MQD.200R1", 1) == "MQD.200R1.P"
+    # Beam 2 runs the other way: its own right is the positron beam's left.
+    assert beam_name("MQD.200R1", 2) == "MQD.200L1.E"
+    assert beam_name("MB.B41L3", 2) == "MB.B41R3.E"
+    assert beam_name(UNDEFINED_TYPE, 2) == UNDEFINED_TYPE
+
+
+@pytest.mark.parametrize(
+    "side, magnet_s, quads",
+    [
+        ("R", 10.0, [("near", 20.0), ("far", 40.0)]),
+        ("L", 90.0, [("far", 60.0), ("near", 80.0)]),
+    ],
+)
+def test_a_magnet_next_to_the_ip_takes_the_first_cell(side, magnet_s, quads) -> None:
+    """With no quadrupole between it and the IP, a magnet takes the first one."""
+    names = _assign_cells(
+        SimpleNamespace(circumference=1000.0),
+        [("vsei1.0.p", magnet_s, "RBend")],
+        quads,
+        {"near": 1, "far": 2},
+        side,
+        4,
+    )
+    # MBS is a lettered type: the first dipole of the cell is A.
+    assert names["vsei1.0.p"] == f"MBS.A1{side}4"
 
 
 def test_crab_sextupole_letter_cycles_with_index() -> None:
@@ -94,11 +149,18 @@ def test_unmatched_magnet_is_named_not_yet_defined() -> None:
 
 
 def test_known_codes() -> None:
-    assert scheme3_name("qd1a.0", "Quadrupole", 200, "R", 3) == "MQD.200R3"
+    assert scheme3_name("qd1a.0", "Quadrupole", 200, "R", 3) == "MQB.200R3"
     assert scheme3_name("qf3a.0", "Quadrupole", 201, "L", 5) == "MQFB.201L5"
     assert scheme3_name("mbd.1680", "RBend", 41, "R", 1) == "MB.A41R1"
-    assert scheme3_name("vsei1", "RBend", 7, "R", 2) == "MBS.7R2"
-    assert scheme3_name("sf1a.0", "Sextupole", 202, "R", 3) == "MSF.202R3"
+    assert scheme3_name("vsei1", "RBend", 7, "R", 2) == "MBS.A7R2"
+    assert scheme3_name("b3l.0", "RBend", 14, "L", 1) == "MBX.A14L1"
+    assert scheme3_name("sf1a.0", "Sextupole", 202, "R", 3) == "MSA.202R3"
+
+
+def test_spacing_codes_only_where_the_rule_says() -> None:
+    names = {"a": "MB.A100R6", "b": "MB.A100R5", "c": "MQA.117L6", "d": "MQM.3L6"}
+    assert spacing_codes(names, "z") == {**names, "a": "MBR.A100R6"}
+    assert spacing_codes(names, "t") == {**names, "a": "MBN.A100R6", "d": "MQMN.3L6"}
 
 
 def test_unknown_element_type_is_undefined() -> None:
@@ -228,9 +290,9 @@ def test_straddler_is_named_on_the_right_side(built_names: dict) -> None:
         assert key is not None, f"{configuration}: the straddler is not in the names"
         name = names[key]
         if configuration == "z":
-            assert name.endswith("L6"), f"z: {name}"
+            assert name.endswith("L6.P"), f"z: {name}"
         else:
-            assert name.endswith("R6"), f"{configuration}: {name}"
+            assert name.endswith("R6.P"), f"{configuration}: {name}"
 
 
 def test_every_name_is_parsable_and_in_a_known_sector(built_names: dict) -> None:
@@ -243,7 +305,7 @@ def test_every_name_is_parsable_and_in_a_known_sector(built_names: dict) -> None
     import re
 
     pattern = re.compile(
-        rf"^(?:{re.escape(UNDEFINED_TYPE)}|[A-Z0-9]+)\.(?:([A-D])?)(\d+)([RL])(\d)$"
+        rf"^(?:{re.escape(UNDEFINED_TYPE)}|[A-Z0-9]+)\.(?:([A-H])?)(\d+)([RL])(\d)\.[PE]$"
     )
     for configuration, (_, _, names) in built_names.items():
         cells = []

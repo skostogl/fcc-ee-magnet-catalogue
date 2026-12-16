@@ -246,7 +246,8 @@
    "s [m]",
    "Length [m]",
    "k3L [1/m\u00b3]",
-   "k4L [1/m\u2074]"
+   "k4L [1/m\u2074]",
+   "Comment"
   ]
  },
  "Correctors_BPMs": {

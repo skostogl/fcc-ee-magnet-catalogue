@@ -238,7 +238,8 @@ FCC_TOKENS_ANY_CASE = (
 #: Type codes, checked case-SENSITIVELY for the same reason: their letters are
 #: common in ordinary identifiers.
 FCC_TOKENS_EXACT_CASE = (
-    "MQD", "MQFA", "MQFB", "MQE", "MBE", "MSF", "MSD", "MSC", "MBS",
+    "MQD", "MQF", "MQFB", "MQM", "MQXF", "MBX", "MSF", "MSD", "MSC", "MSX", "MBS", "MBI",
+    "MQA", "MQB", "MSA", "MSB", "MCOX", "MCD", "MCBH", "MCBV", "MBD", "MBIA", "MBIB",
 )
 
 #: Modules exempt, with the reason. ``rules.py`` names the files it loads.

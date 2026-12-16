@@ -28,7 +28,7 @@ from typing import Any, Iterable
 import numpy as np
 
 from catalogue import rules
-from catalogue.lattice import LoadedLattice
+from catalogue.lattice import LoadedLattice, beam_label
 from catalogue.topology import circular_distance
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -61,8 +61,8 @@ UNDEFINED = "NOT YET DEFINED"
 
 # ─────────────────────────────────────────────────────────────────────────────
 
-#: Trailing ``<cell><side><sector>`` of a scheme-3 name.
-_CELL_PARTS = re.compile(r"\.?[A-Z]?(\d+)([LR])(\d+)$")
+#: Trailing ``<cell><side><sector>`` of a scheme-3 name, before its beam suffix.
+_CELL_PARTS = re.compile(r"\.?[A-Z]?(\d+)([LR])(\d+)(?:\.[A-Z])?$")
 _TRAILING_INDEX = re.compile(r"[_\.]?\d+$")
 
 
@@ -155,7 +155,8 @@ def device_rows(
         rows.append(
             {
                 "name": name,
-                "new_name": f"{type_code}.{parts.suffix}",
+                "new_name": f"{type_code}.{parts.suffix}"
+                + (f".{beam_label(loaded.beam)}" if parts.is_complete else ""),
                 "family": device_family(name, prefix),
                 "device_type": device_type,
                 "region": region_of(float(s)),

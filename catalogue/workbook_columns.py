@@ -24,6 +24,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from catalogue.naming import LETTERED_CODES
+
+
 #: Old heading -> new heading. The only renaming the rewrite introduces.
 RENAMED = {"Comment": "Description"}
 
@@ -115,16 +118,21 @@ def rename_for_beam(frame: pd.DataFrame, beam: int) -> pd.DataFrame:
     )
 
 
-_CELL_SUFFIX = re.compile(r"\d+[LR]\d+$")
+_CELL_SUFFIX = re.compile(r"\d+[LR]\d+(?:\.[A-Z])?$")
 
 
 def type_code(new_name: Any) -> str:
-    """``MB.A41R1`` -> ``MB.A``; ``MQD.200R3`` -> ``MQD``.
+    """``MB.A41R1.P`` -> ``MB``; ``MQD.200R3.E`` -> ``MQD``.
 
-    The family's naming code: the new name with its cell, side and sector
-    removed. The dipole letter is part of the code and stays.
+    The family's naming code: the new name with its cell, side, sector and beam
+    removed. A main dipole's letter says where it sits in its half-cell, not
+    what it is, so it is removed too.
     """
-    return _CELL_SUFFIX.sub("", str(new_name)).rstrip(".")
+    code = _CELL_SUFFIX.sub("", str(new_name)).rstrip(".")
+    base, dot, letter = code.rpartition(".")
+    if dot and len(letter) == 1 and base in LETTERED_CODES:
+        return base
+    return code
 
 
 def family_regions(magnets: pd.DataFrame) -> dict[str, str]:
@@ -466,7 +474,7 @@ MULTIPOLE_SUMMARY_COLUMNS = [
 
 MULTIPOLE_ELEMENT_COLUMNS = [
     "New Name (scheme 3)", "Old Name", "Family", "Multipole Type", "Region",
-    "s [m]", "Length [m]", "k3L [1/m³]", "k4L [1/m⁴]",
+    "s [m]", "Length [m]", "k3L [1/m³]", "k4L [1/m⁴]", "Comment",
 ]
 
 
@@ -475,7 +483,7 @@ def multipole_frames(multipoles: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFra
         "new_name": "New Name (scheme 3)", "name": "Old Name",
         "family": "Family", "multipole_type": "Multipole Type",
         "region": "Region", "s": "s [m]", "length": "Length [m]",
-        "k3l": "k3L [1/m³]", "k4l": "k4L [1/m⁴]",
+        "k3l": "k3L [1/m³]", "k4l": "k4L [1/m⁴]", "comment": "Comment",
     }
     elements = multipoles.rename(columns=renames)
     if len(multipoles):

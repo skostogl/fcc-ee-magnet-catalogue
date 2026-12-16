@@ -1,6 +1,6 @@
 ==============================================================================
 FCC-ee magnet catalogue - validation report
-configuration T  beam 2  lattice LCC_108.4.0  rules 29f63fb
+configuration T  beam 2  lattice LCC_108.4.0  rules sha256:1d81153b2079
 ==============================================================================
 
 0 failures, 3 warnings
@@ -9,42 +9,59 @@ configuration T  beam 2  lattice LCC_108.4.0  rules 29f63fb
 --------------------
 [   ] 32 region boundaries, with the magnet either side
         region | marker | magnet before | type | magnet after | type
-        DS1R | end_straight_start_ds_ipa.e | qf9m.0.e | Quadrupole | mbd.0.e | RBend
-        ARC18 | end_ds_start_arc_ipa.e | mbd.68.e | RBend | qd1am.0.e | Quadrupole
-        DS8L | end_arc_start_ds_ipl.e | qd1am.26.e | Quadrupole | mbd.771.e | RBend
+        DS1L | end_straight_start_ds_ipa.e | qf9m.0.e | Quadrupole | mbd.0.e | RBend
+        ARC81 | end_ds_start_arc_ipa.e | mbd.68.e | RBend | qd1am.0.e | Quadrupole
+        DS8R | end_arc_start_ds_ipl.e | qd1am.26.e | Quadrupole | mbd.771.e | RBend
         INS8 | end_ds_start_straight_ipl.e | qd6d.0.e | Quadrupole | qf7d.0.e | Quadrupole
-        DS8R | end_straight_start_ds_ipl.e | qf7d.1.e | Quadrupole | mbd.840.e | RBend
-        ARC87 | end_ds_start_arc_ipl.e | mbd.908.e | RBend | qd1am.28.e | Quadrupole
-        DS7L | end_arc_start_ds_ipj.e | qd1am.54.e | Quadrupole | mbd.1611.e | RBend
+        DS8L | end_straight_start_ds_ipl.e | qf7d.1.e | Quadrupole | mbd.840.e | RBend
+        ARC78 | end_ds_start_arc_ipl.e | mbd.908.e | RBend | qd1am.28.e | Quadrupole
+        DS7R | end_arc_start_ds_ipj.e | qd1am.54.e | Quadrupole | mbd.1611.e | RBend
         INS7 | end_ds_start_straight_ipj.e | qd8m.1.e | Quadrupole | qf9m.1.e | Quadrupole
-        DS7R | end_straight_start_ds_ipj.e | qf9m.2.e | Quadrupole | mbd.1680.e | RBend
-        ARC76 | end_ds_start_arc_ipj.e | mbd.1748.e | RBend | qd1am.56.e | Quadrupole
-        DS6L | end_arc_start_ds_iph.e | qd1am.82.e | Quadrupole | mbd.2451_high_energy.e | RBend
+        DS7L | end_straight_start_ds_ipj.e | qf9m.2.e | Quadrupole | mbd.1680.e | RBend
+        ARC67 | end_ds_start_arc_ipj.e | mbd.1748.e | RBend | qd1am.56.e | Quadrupole
+        DS6R | end_arc_start_ds_iph.e | qd1am.82.e | Quadrupole | mbd.2451_high_energy.e | RBend
         INS6 | end_ds_start_straight_iph_high_energy.e | qf5f_high_energy.e | Quadrupole | qd6f_high_energy.e | Quadrupole
-        DS6R | end_straight_start_ds_iph_high_energy.e | dqd6g_high_energy.e | RBend | mbd3r_rf.0_high_energy.e | RBend
-        ARC65 | end_ds_start_arc_iph.e | mbd.2515_high_energy.e | RBend | qd1am.84.e | Quadrupole
-        DS5L | end_arc_start_ds_ipg.e | qd1am.110.e | Quadrupole | mbd.3234.e | RBend
+        DS6L | end_straight_start_ds_iph_high_energy.e | dqd6g_high_energy.e | RBend | mbd3r_rf.0_high_energy.e | RBend
+        ARC56 | end_ds_start_arc_iph.e | mbd.2515_high_energy.e | RBend | qd1am.84.e | Quadrupole
+        DS5R | end_arc_start_ds_ipg.e | qd1am.110.e | Quadrupole | mbd.3234.e | RBend
         INS5 | end_ds_start_straight_ipg.e | qd8m.3.e | Quadrupole | qf9m.3.e | Quadrupole
-        DS5R | end_straight_start_ds_ipg.e | qf9m.4.e | Quadrupole | mbd.3303.e | RBend
-        ARC54 | end_ds_start_arc_ipg.e | mbd.3371.e | RBend | qd1am.112.e | Quadrupole
-        DS4L | end_arc_start_ds_ipf.e | qd1am.138.e | Quadrupole | mbd.4074.e | RBend
+        DS5L | end_straight_start_ds_ipg.e | qf9m.4.e | Quadrupole | mbd.3303.e | RBend
+        ARC45 | end_ds_start_arc_ipg.e | mbd.3371.e | RBend | qd1am.112.e | Quadrupole
+        DS4R | end_arc_start_ds_ipf.e | qd1am.138.e | Quadrupole | mbd.4074.e | RBend
         INS4 | end_ds_start_straight_ipf.e | qd6c.0.e | Quadrupole | qf7c.0.e | Quadrupole
-        DS4R | end_straight_start_ds_ipf.e | qf7c.1.e | Quadrupole | mbd.4143.e | RBend
-        ARC43 | end_ds_start_arc_ipf.e | mbd.4211.e | RBend | qd1am.140.e | Quadrupole
-        DS3L | end_arc_start_ds_ipd.e | qd1am.166.e | Quadrupole | mbd.4914.e | RBend
+        DS4L | end_straight_start_ds_ipf.e | qf7c.1.e | Quadrupole | mbd.4143.e | RBend
+        ARC34 | end_ds_start_arc_ipf.e | mbd.4211.e | RBend | qd1am.140.e | Quadrupole
+        DS3R | end_arc_start_ds_ipd.e | qd1am.166.e | Quadrupole | mbd.4914.e | RBend
         INS3 | end_ds_start_straight_ipd.e | qd8m.5.e | Quadrupole | qf9m.5.e | Quadrupole
-        DS3R | end_straight_start_ds_ipd.e | qf9m.6.e | Quadrupole | mbd.4983.e | RBend
-        ARC32 | end_ds_start_arc_ipd.e | mbd.5051.e | RBend | qd1am.168.e | Quadrupole
-        DS2L | end_arc_start_ds_ipb.e | qd1am.194.e | Quadrupole | mbd.5754.e | RBend
+        DS3L | end_straight_start_ds_ipd.e | qf9m.6.e | Quadrupole | mbd.4983.e | RBend
+        ARC23 | end_ds_start_arc_ipd.e | mbd.5051.e | RBend | qd1am.168.e | Quadrupole
+        DS2R | end_arc_start_ds_ipb.e | qd1am.194.e | Quadrupole | mbd.5754.e | RBend
         INS2 | end_ds_start_straight_ipb.e | qd6j.e | Quadrupole | qf7j.e | Quadrupole
-        DS2R | end_straight_start_ds_ipb.e | qf7i.e | Quadrupole | mbd.5823.e | RBend
-        ARC21 | end_ds_start_arc_ipb.e | mbd.5891.e | RBend | qd1am.196.e | Quadrupole
-        DS1L | end_arc_start_ds_ipa.e | qd1am.222.e | Quadrupole | mbd.6594.e | RBend
+        DS2L | end_straight_start_ds_ipb.e | qf7i.e | Quadrupole | mbd.5823.e | RBend
+        ARC12 | end_ds_start_arc_ipb.e | mbd.5891.e | RBend | qd1am.196.e | Quadrupole
+        DS1R | end_arc_start_ds_ipa.e | qd1am.222.e | Quadrupole | mbd.6594.e | RBend
         INS1 | end_ds_start_straight_ipa.e | qd8m.7.e | Quadrupole | qf9m.7.e | Quadrupole
 
 [   ] all 8 straights present, in ring order
 
-[   ] all 16 DS regions begin and end with a whole cell: the insertion-facing end of each is a quadrupole
+[WARN] 16 DS regions begin at something other than a quadrupole, so a cell is split between an insertion and a DS. The first DS dipoles then inherit an insertion cell number; extend_ds_to_whole_cell, or the acc-models 001b proposal, moves the boundary onto the quadrupole that completes the cell.
+        region | edge magnet | type
+        DS1L | mbd.68.e | RBend
+        DS1R | mbd.6594.e | RBend
+        DS2L | mbd.5891.e | RBend
+        DS2R | mbd.5754.e | RBend
+        DS3L | mbd.5051.e | RBend
+        DS3R | mbd.4914.e | RBend
+        DS4L | mbd.4211.e | RBend
+        DS4R | mbd.4074.e | RBend
+        DS5L | mbd.3371.e | RBend
+        DS5R | mbd.3234.e | RBend
+        DS6L | mbd.2515_high_energy.e | RBend
+        DS6R | mbd.2451_high_energy.e | RBend
+        DS7L | mbd.1748.e | RBend
+        DS7R | mbd.1611.e | RBend
+        DS8L | mbd.908.e | RBend
+        DS8R | mbd.771.e | RBend
 
 2. Counts and circuit structure
 -------------------------------
@@ -81,7 +98,7 @@ configuration T  beam 2  lattice LCC_108.4.0  rules 29f63fb
 [   ] all 2 additional-circuit rules matched something
         rule | magnets | circuits | no type code yet | example
         tapering | 6647 | 8 | 0 | CIRCUIT_ipa_ipl_tapering_B2
-        rf_trim | 73 | 25 | 0 | CIRCUIT_MB.A100L6_trim
+        rf_trim | 73 | 25 | 0 | CIRCUIT_MB.115L6.E_trim
 
 [   ] device totals
         device | count
@@ -95,46 +112,46 @@ configuration T  beam 2  lattice LCC_108.4.0  rules 29f63fb
 -----------
 [   ] 333 families. An empty naming code or description is a gap.
         family | type | count | length | bfield | code | circuit | description
-        B1L | RBend | 56 | 13.3032 | 0.007487 | NOT YET DEFINED | standalone | 
-        B1R | RBend | 24 | 13.3032 | 0.05241 | NOT YET DEFINED | standalone | 
-        B2L | RBend | 24 | 13.3032 | 0.018794 | NOT YET DEFINED | standalone | 
-        B2R | RBend | 24 | 13.3032 | 0.05241 | NOT YET DEFINED | standalone | 
-        B3L | RBend | 24 | 13.3032 | 0.04241 | MBE3 | standalone | Experimental insertions - dipole
-        B3R | RBend | 72 | 13.3032 | 0.05241 | MBE3 | standalone | Experimental insertions - dipole
-        B4L | RBend | 20 | 13.3032 | 0.040286 | NOT YET DEFINED | standalone | 
-        B4R | RBend | 16 | 13.3032 | 0.050315 | NOT YET DEFINED | standalone | 
-        B5L | RBend | 20 | 13.3032 | 0.041076 | MBE5 | standalone | Experimental insertions - dipole
-        B5R | RBend | 40 | 13.3032 | 0.055228 | NOT YET DEFINED | standalone | 
-        B6L | RBend | 24 | 13.3032 | 0.067686 | MBE6 | standalone | Experimental insertions - dipole
-        B6R | RBend | 40 | 13.3032 | 0.049161 | MBE6 | standalone | Experimental insertions - dipole
-        B7L | RBend | 24 | 13.3032 | 0.063177 | MBE7 | standalone | Experimental insertions - dipole
-        B7R | RBend | 24 | 13.3032 | 0.040383 | NOT YET DEFINED | standalone | 
-        BSL | RBend | 24 | 13.3032 | 0.003817 | NOT YET DEFINED | standalone | 
-        DI0LB | RBend | 1 | 4.0 | -0.036155 | NOT YET DEFINED | standalone | Injection insertion - injection dipole
-        DI0RB | RBend | 1 | 4.0 | 0.036155 | NOT YET DEFINED | standalone | Injection insertion - injection dipole
-        DOGL_COLL | RBend | 2 | 9.3748 | 0.031264 | NOT YET DEFINED | standalone | Collimation insertion - dogleg dipole
-        DOGL_DIAG | RBend | 2 | 9.3748 | 0.031264 | NOT YET DEFINED | standalone | Diagnostics insertion - dogleg dipole
-        DOGR_COLL | RBend | 2 | 9.3748 | -0.031264 | NOT YET DEFINED | standalone | Collimation insertion - dogleg dipole
-        DOGR_DIAG | RBend | 2 | 9.3748 | -0.031264 | NOT YET DEFINED | standalone | Diagnostics insertion - dogleg dipole
+        B1L | RBend | 56 | 13.3032 | 0.007487 | MBX | standalone | 
+        B1R | RBend | 24 | 13.3032 | 0.05241 | MBX | standalone | 
+        B2L | RBend | 24 | 13.3032 | 0.018794 | MBX | standalone | 
+        B2R | RBend | 24 | 13.3032 | 0.05241 | MBX | standalone | 
+        B3L | RBend | 24 | 13.3032 | 0.04241 | MBX | standalone | Experimental insertions - dipole
+        B3R | RBend | 72 | 13.3032 | 0.05241 | MBX | standalone | Experimental insertions - dipole
+        B4L | RBend | 20 | 13.3032 | 0.040286 | MBX | standalone | 
+        B4R | RBend | 16 | 13.3032 | 0.050315 | MBX | standalone | 
+        B5L | RBend | 20 | 13.3032 | 0.041076 | MBX | standalone | Experimental insertions - dipole
+        B5R | RBend | 40 | 13.3032 | 0.055228 | MBX | standalone | 
+        B6L | RBend | 24 | 13.3032 | 0.067686 | MBX | standalone | Experimental insertions - dipole
+        B6R | RBend | 40 | 13.3032 | 0.049161 | MBX | standalone | Experimental insertions - dipole
+        B7L | RBend | 24 | 13.3032 | 0.063177 | MBX | standalone | Experimental insertions - dipole
+        B7R | RBend | 24 | 13.3032 | 0.040383 | MBX | standalone | 
+        BSL | RBend | 24 | 13.3032 | 0.003817 | MBX | standalone | 
+        DI0LB | RBend | 1 | 4.0 | -0.036155 | MBIA | standalone | Injection insertion - injection dipole
+        DI0RB | RBend | 1 | 4.0 | 0.036155 | MBIA | standalone | Injection insertion - injection dipole
+        DOGL_COLL | RBend | 2 | 9.3748 | 0.031264 | MBD | standalone | Collimation insertion - dogleg dipole
+        DOGL_DIAG | RBend | 2 | 9.3748 | 0.031264 | MBD | standalone | Diagnostics insertion - dogleg dipole
+        DOGR_COLL | RBend | 2 | 9.3748 | -0.031264 | MBD | standalone | Collimation insertion - dogleg dipole
+        DOGR_DIAG | RBend | 2 | 9.3748 | -0.031264 | MBD | standalone | Diagnostics insertion - dogleg dipole
         DQD6G | RBend | 1 | 5.1 | 0.042101 | NOT YET DEFINED | standalone | 
         DQF7G | RBend | 1 | 5.0 | -0.024568 | NOT YET DEFINED | standalone | 
         ESSEPR_RF | RBend | 1 | 40.0 | 0.006088 | NOT YET DEFINED | standalone | 
         MBD | RBend | 6647 | 9.3748 | 0.056705 | MB | CIRCUIT_ipa_ipl, CIRCUIT_ipb_ipa, CIRCUI | Main dipole
         MBD0L_RF | RBend | 23 | 9.3748 | 0.053917 | MB | CIRCUIT_ipj_iph | RF insertion - adjusted angle dipole
-        MBD0R_RF | RBend | 23 | 9.3748 | 0.05143 | MB | CIRCUIT_iph_ipg | RF insertion - adjusted angle dipole
-        MBD1L_RF | RBend | 9 | 9.3748 | 0.060512 | MB | CIRCUIT_ipj_iph | RF insertion - separation dipole (future septa?)
-        MBD1R_RF | RBend | 6 | 9.3748 | 0.064486 | MB | CIRCUIT_iph_ipg | RF insertion - separation dipole (future septa?)
-        MBD1_INJB | RBend | 6 | 9.3748 | 0.044719 | MB | standalone | Injection insertion - injection dipole
-        MBD2L_RF | RBend | 3 | 9.3748 | 0.057944 | MB | CIRCUIT_ipj_iph | RF insertion - separation dipole (future septa?)
-        MBD2R_RF | RBend | 3 | 9.3748 | 0.065143 | MB | CIRCUIT_iph_ipg | RF insertion - separation dipole (future septa?)
-        MBD2_INJB | RBend | 6 | 9.3748 | -0.044719 | MB | standalone | Injection insertion - injection dipole
-        MBD3L_RF | RBend | 3 | 9.3748 | 0.06542 | MB | CIRCUIT_ipj_iph | RF insertion - separation dipole (future septa?)
-        MBD3R_RF | RBend | 3 | 9.3748 | 0.061226 | MB | CIRCUIT_iph_ipg | RF insertion - separation dipole (future septa?)
-        QD0AL | Quadrupole | 4 | 0.8 | -0.0 | MQEDA | standalone | Experimental insertion - final doublet quadrupole
-        QD0AR | Quadrupole | 4 | 0.8 | -0.0 | MQEDA | standalone | Experimental insertion - final doublet quadrupole
-        QD0BL | Quadrupole | 4 | 1.846 | -0.0 | MQEDB | standalone | Experimental insertion - final doublet quadrupole
-        QD0BR | Quadrupole | 4 | 1.846 | -0.0 | MQEDB | standalone | Experimental insertion - final doublet quadrupole
-        QD0C | Quadrupole | 2 | 1.7 | -0.0 | MQEDC | standalone | Technical insertions - dedicated quadrupole in the transitio
+        MBD0R_RF | RBend | 23 | 9.3748 | 0.05143 | MBN | CIRCUIT_iph_ipg | RF insertion - adjusted angle dipole
+        MBD1L_RF | RBend | 9 | 9.3748 | 0.060512 | MBN | CIRCUIT_ipj_iph | RF insertion - separation dipole (future septa?)
+        MBD1R_RF | RBend | 6 | 9.3748 | 0.064486 | MBN | CIRCUIT_iph_ipg | RF insertion - separation dipole (future septa?)
+        MBD1_INJB | RBend | 6 | 9.3748 | 0.044719 | MBIB | standalone | Injection insertion - injection dipole
+        MBD2L_RF | RBend | 3 | 9.3748 | 0.057944 | MBN | CIRCUIT_ipj_iph | RF insertion - separation dipole (future septa?)
+        MBD2R_RF | RBend | 3 | 9.3748 | 0.065143 | MBN | CIRCUIT_iph_ipg | RF insertion - separation dipole (future septa?)
+        MBD2_INJB | RBend | 6 | 9.3748 | -0.044719 | MBIB | standalone | Injection insertion - injection dipole
+        MBD3L_RF | RBend | 3 | 9.3748 | 0.06542 | MBN | CIRCUIT_ipj_iph | RF insertion - separation dipole (future septa?)
+        MBD3R_RF | RBend | 3 | 9.3748 | 0.061226 | MBN | CIRCUIT_iph_ipg | RF insertion - separation dipole (future septa?)
+        QD0AL | Quadrupole | 4 | 0.8 | -0.0 | MQXDA | standalone | Experimental insertion - final doublet quadrupole
+        QD0AR | Quadrupole | 4 | 0.8 | -0.0 | MQXDA | standalone | Experimental insertion - final doublet quadrupole
+        QD0BL | Quadrupole | 4 | 1.846 | -0.0 | MQXDB | standalone | Experimental insertion - final doublet quadrupole
+        QD0BR | Quadrupole | 4 | 1.846 | -0.0 | MQXDB | standalone | Experimental insertion - final doublet quadrupole
+        QD0C | Quadrupole | 2 | 1.7 | -0.0 | MQB | standalone | Technical insertions - dedicated quadrupole in the transitio
         ... 293 more rows
 
 4. Octant symmetry
@@ -191,49 +208,13 @@ configuration T  beam 2  lattice LCC_108.4.0  rules 29f63fb
 
 6. Open items
 -------------
-[WARN] 474 magnets in 122 families have no type code. Codes are owned by the naming-scheme owner; the catalogue reports them as NOT YET DEFINED and never invents one.
+[WARN] 5 magnets in 5 families have no type code. Codes are owned by the naming-scheme owner; the catalogue reports them as NOT YET DEFINED and never invents one.
         family | count | types | regions
-        B1L | 56 | RBend | INS1, INS3, INS5, INS7
-        B1R | 24 | RBend | INS1, INS3, INS5, INS7
-        B2L | 24 | RBend | INS1, INS3, INS5, INS7
-        B2R | 24 | RBend | INS1, INS3, INS5, INS7
-        B4L | 20 | RBend | INS1, INS3, INS5, INS7
-        B4R | 16 | RBend | INS1, INS3, INS5, INS7
-        B5R | 40 | RBend | INS1, INS3, INS5, INS7
-        B7R | 24 | RBend | INS1, INS3, INS5, INS7
-        BSL | 24 | RBend | INS1, INS3, INS5, INS7
-        DI0LB | 1 | RBend | INS2
-        DI0RB | 1 | RBend | INS2
-        DOGL_COLL | 2 | RBend | INS4
-        DOGL_DIAG | 2 | RBend | INS8
-        DOGR_COLL | 2 | RBend | INS4
-        DOGR_DIAG | 2 | RBend | INS8
         DQD6G | 1 | RBend | INS6
         DQF7G | 1 | RBend | INS6
         ESSEPR_RF | 1 | RBend | INS6
-        QD0D | 2 | Quadrupole | DS8L, DS8R
-        QD0F | 1 | Quadrupole | DS6L
-        QD0G | 1 | Quadrupole | DS6R
-        QD10C | 2 | Quadrupole | INS4
-        QD10D | 2 | Quadrupole | INS8
-        QD10F | 1 | Quadrupole | INS6
-        QD10G | 1 | Quadrupole | INS6
-        QD10I | 1 | Quadrupole | INS2
-        QD10J | 1 | Quadrupole | INS2
-        QD12C | 2 | Quadrupole | INS4
-        QD12D | 2 | Quadrupole | INS8
-        QD12F | 1 | Quadrupole | INS6
-        QD12G | 1 | Quadrupole | INS6
-        QD12I | 1 | Quadrupole | INS2
-        QD12J | 1 | Quadrupole | INS2
-        QD14F | 1 | Quadrupole | INS6
-        QD14G | 1 | Quadrupole | INS6
-        QD18C | 2 | Quadrupole | INS4
-        QD18D | 2 | Quadrupole | INS8
-        QD18F | 1 | Quadrupole | INS6
-        QD1M | 8 | Quadrupole | DS1L, DS1R, DS3L, DS3R, DS5L, DS5R, DS7L, DS7R
-        QD2D | 2 | Quadrupole | DS8L, DS8R
-        ... 82 more rows
+        QD6F | 1 | Quadrupole | INS6
+        QF7F | 1 | Quadrupole | INS6
 
 [WARN] 66 families have no description rule
         family | count | types
@@ -318,49 +299,7 @@ configuration T  beam 2  lattice LCC_108.4.0  rules 29f63fb
 
 [   ] 73 main-circuit dipoles carry a dedicated trim note. The note is a temporary stand-in for a trim column.
 
-[WARN] 51 new names are shared by more than three dipoles. One name per half-cell normally means three.
-        new name | count | magnets
-        MB.A2L2 | 6 | mbd1_injb.0.e, mbd1_injb.1.e, mbd1_injb.2.e, mbd2_injb.0.e, 
-        MB.A2R2 | 6 | mbd1_injb.3.e, mbd1_injb.4.e, mbd1_injb.5.e, mbd2_injb.3.e, 
-        MBE6.26R1 | 4 | b6r.1.e, b6r.2.e, b6r.3.e, b6r.4.e
-        MBE6.26R3 | 4 | b6r.31.e, b6r.32.e, b6r.33.e, b6r.34.e
-        MBE6.26R5 | 4 | b6r.21.e, b6r.22.e, b6r.23.e, b6r.24.e
-        MBE6.26R7 | 4 | b6r.11.e, b6r.12.e, b6r.13.e, b6r.14.e
-        MBE6.27R1 | 4 | b6r.5.e, b6r.6.e, b6r.7.e, b6r.8.e
-        MBE6.27R3 | 4 | b6r.35.e, b6r.36.e, b6r.37.e, b6r.38.e
-        MBE6.27R5 | 4 | b6r.25.e, b6r.26.e, b6r.27.e, b6r.28.e
-        MBE6.27R7 | 4 | b6r.15.e, b6r.16.e, b6r.17.e, b6r.18.e
-        MBS.2L2 | 4 | vsei1b.0.e, vsei1b.1.e, vsei2b.0.e, vsei2b.1.e
-        NOT YET DEFINED.10L1 | 7 | b1l.42.e, b2l.18.e, b2l.19.e, b2l.20.e, b2l.21.e, b2l.22.e, 
-        NOT YET DEFINED.10L3 | 7 | b1l.28.e, b2l.12.e, b2l.13.e, b2l.14.e, b2l.15.e, b2l.16.e, 
-        NOT YET DEFINED.10L5 | 7 | b1l.14.e, b2l.10.e, b2l.11.e, b2l.6.e, b2l.7.e, b2l.8.e, b2l
-        NOT YET DEFINED.10L7 | 7 | b1l.0.e, b2l.0.e, b2l.1.e, b2l.2.e, b2l.3.e, b2l.4.e, b2l.5.
-        NOT YET DEFINED.19R1 | 4 | b4r.0.e, b4r.1.e, b4r.2.e, b4r.3.e
-        NOT YET DEFINED.19R3 | 4 | b4r.12.e, b4r.13.e, b4r.14.e, b4r.15.e
-        NOT YET DEFINED.19R5 | 4 | b4r.10.e, b4r.11.e, b4r.8.e, b4r.9.e
-        NOT YET DEFINED.19R7 | 4 | b4r.4.e, b4r.5.e, b4r.6.e, b4r.7.e
-        NOT YET DEFINED.20L1 | 4 | b4l.15.e, b4l.16.e, b4l.17.e, b4l.18.e
-        NOT YET DEFINED.20L3 | 4 | b4l.10.e, b4l.11.e, b4l.12.e, b4l.13.e
-        NOT YET DEFINED.20L5 | 4 | b4l.5.e, b4l.6.e, b4l.7.e, b4l.8.e
-        NOT YET DEFINED.20L7 | 4 | b4l.0.e, b4l.1.e, b4l.2.e, b4l.3.e
-        NOT YET DEFINED.21R1 | 4 | b5r.0.e, b5r.1.e, b5r.2.e, b5r.3.e
-        NOT YET DEFINED.21R3 | 4 | b5r.30.e, b5r.31.e, b5r.32.e, b5r.33.e
-        NOT YET DEFINED.21R5 | 4 | b5r.20.e, b5r.21.e, b5r.22.e, b5r.23.e
-        NOT YET DEFINED.21R7 | 4 | b5r.10.e, b5r.11.e, b5r.12.e, b5r.13.e
-        NOT YET DEFINED.22R1 | 4 | b5r.4.e, b5r.5.e, b5r.6.e, b5r.7.e
-        NOT YET DEFINED.22R3 | 4 | b5r.34.e, b5r.35.e, b5r.36.e, b5r.37.e
-        NOT YET DEFINED.22R5 | 4 | b5r.24.e, b5r.25.e, b5r.26.e, b5r.27.e
-        NOT YET DEFINED.22R7 | 4 | b5r.14.e, b5r.15.e, b5r.16.e, b5r.17.e
-        NOT YET DEFINED.31R1 | 4 | b7r.0.e, b7r.1.e, b7r.2.e, b7r.3.e
-        NOT YET DEFINED.31R3 | 4 | b7r.18.e, b7r.19.e, b7r.20.e, b7r.21.e
-        NOT YET DEFINED.31R5 | 4 | b7r.12.e, b7r.13.e, b7r.14.e, b7r.15.e
-        NOT YET DEFINED.31R7 | 4 | b7r.6.e, b7r.7.e, b7r.8.e, b7r.9.e
-        NOT YET DEFINED.6L1 | 5 | bsl.19.e, bsl.20.e, bsl.21.e, bsl.22.e, bsl.23.e
-        NOT YET DEFINED.6L3 | 5 | bsl.13.e, bsl.14.e, bsl.15.e, bsl.16.e, bsl.17.e
-        NOT YET DEFINED.6L5 | 5 | bsl.10.e, bsl.11.e, bsl.7.e, bsl.8.e, bsl.9.e
-        NOT YET DEFINED.6L7 | 5 | bsl.1.e, bsl.2.e, bsl.3.e, bsl.4.e, bsl.5.e
-        NOT YET DEFINED.7L1 | 4 | b1l.53.e, b1l.54.e, b1l.55.e, bsl.18.e
-        ... 11 more rows
+[   ] 0 new names are shared by more than three dipoles. One name per half-cell normally means three.
 
 [   ] no description rule is shadowed
 

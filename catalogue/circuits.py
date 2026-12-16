@@ -605,6 +605,11 @@ def _format_additional_name(
         "circuit": assignment.circuit_of.get(row["name"], ""),
         "family": str(row.get("family", "")),
         "new_name": str(row.get("new_name", "")),
+        # The new name without its dipole letter, MB.A41R1 -> MB.41R1: what the
+        # dipoles of one half-cell have in common.
+        "half_cell_name": re.sub(
+            r"\.[A-Z](?=\d)", ".", str(row.get("new_name", ""))
+        ),
         "region": str(row.get("region", "")),
         "name": str(row.get("name", "")),
         "beam": beam,

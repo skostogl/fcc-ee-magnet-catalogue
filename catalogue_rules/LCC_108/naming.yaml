@@ -31,6 +31,7 @@ cells:
 cell_numbering_types:
 - Marker
 - Multipole
+- Octupole
 - Quadrupole
 - RBend
 - Sextupole
@@ -44,8 +45,15 @@ dipoles:
   prefixes:
   - mbd
   default_letter: A
-  letter_choices: abc
+  letter_choices: abcdefgh
   type: MB
+  # Other types whose dipoles share a cell and so get a letter too, A being the
+  # closest to the IP. A type not listed here (or MB) is never lettered.
+  lettered_types:
+  - MBS
+  - MBX
+  - MBD
+  - MBIB
 crab_sextupoles:
   prefixes:
   - scrabl
@@ -60,102 +68,249 @@ crab_sextupoles:
     3: D
 
 # =============================================================================
+spacing_codes:
+# =============================================================================
+# IP6 only: a letter for the magnets where the beam spacing is not the arc one
+# (more than 1 mm off). R = increased (Z, separate RF), N = reduced (T, shared
+# RF). Cells 1-99 are the straight section, 100-199 the dispersion suppressor.
+- configuration: z
+  sector: 6
+  cells: [100, 116]
+  codes: {MB: MBR, MQA: MQAR, MQB: MQBR, MSA: MSAR, MSB: MSBR}
+- configuration: t
+  sector: 6
+  cells: [100, 114]
+  codes: {MB: MBN, MQA: MQAN, MQB: MQBN, MSA: MSAN, MSB: MSBN}
+- configuration: t
+  sector: 6
+  cells: [1, 99]
+  codes: {MQM: MQMN}
+
+# =============================================================================
 quadrupole_types:
 # =============================================================================
 
-# --- Arc-type quadrupoles: MQD / MQFA / MQFB ---------------------------------
+# --- Arc-type quadrupoles: MQB / MQA / MQFB ---------------------------------
 # suffix a
-- {prefix: qd1a,  type: MQD}
-- {prefix: qf2a,  type: MQFA}
+- {prefix: qd1a,  type: MQB}
+- {prefix: qf2a,  type: MQA}
 - {prefix: qf3a,  type: MQFB}
 # suffix i
-- {prefix: qd0i,  type: MQD}
-- {prefix: qf0i,  type: MQFA}
-- {prefix: qf1i,  type: MQFA}
-- {prefix: qd2i,  type: MQD}
-- {prefix: qf3i,  type: MQFA}
+- {prefix: qd0i,  type: MQB}
+- {prefix: qf0i,  type: MQA}
+- {prefix: qf1i,  type: MQA}
+- {prefix: qd2i,  type: MQB}
+- {prefix: qf3i,  type: MQA}
 # suffix j
-- {prefix: qd0j,  type: MQD}
-- {prefix: qf0j,  type: MQFA}
-- {prefix: qf1j,  type: MQFA}
-- {prefix: qd2j,  type: MQD}
-- {prefix: qf3j,  type: MQFA}
+- {prefix: qd0j,  type: MQB}
+- {prefix: qf0j,  type: MQA}
+- {prefix: qf1j,  type: MQA}
+- {prefix: qd2j,  type: MQB}
+- {prefix: qf3j,  type: MQA}
 # suffix c
-- {prefix: qf0c,  type: MQFA}
-- {prefix: qd2c,  type: MQD}
-- {prefix: qf3c,  type: MQFA}
+- {prefix: qf0c,  type: MQA}
+- {prefix: qd2c,  type: MQB}
+- {prefix: qf3c,  type: MQA}
 
-# --- MQM: m-suffix quadrupoles, MQMD / MQMF ----------------------------------
-# Must stay ABOVE the numbered MQE block (qd4m before qd4, qf5m before qf5).
-- {prefix: qd0m,  type: MQMD}
-- {prefix: qf0m,  type: MQMF}
-- {prefix: qf1m,  type: MQMF}
-- {prefix: qd2m,  type: MQMD}
-- {prefix: qf3m,  type: MQMF}
-- {prefix: qd4m,  type: MQMD}
-- {prefix: qf5m,  type: MQMF}
-- {prefix: qd6m,  type: MQMD}
-- {prefix: qd8m,  type: MQMD}
-- {prefix: qf9m,  type: MQMF}
-- {prefix: qd10m, type: MQMD}
+# --- Other quadrupoles of the standard lengths: 1.7 m is MQB, 2.5 m is MQA ---
+# No separate code for the matching quadrupoles: same length, same name.
+# m suffix (experimental dispersion suppressors and matching sections)
+- {prefix: qd0m,  type: MQB}
+- {prefix: qf0m,  type: MQA}
+- {prefix: qd1m,  type: MQB}
+- {prefix: qf1m,  type: MQA}
+- {prefix: qf2m,  type: MQA}
+- {prefix: qd2m,  type: MQB}
+- {prefix: qd3m,  type: MQB}
+- {prefix: qf3m,  type: MQA}
+- {prefix: qd4m,  type: MQB}
+- {prefix: qf4m,  type: MQA}
+- {prefix: qd5m,  type: MQB}
+- {prefix: qf5m,  type: MQA}
+- {prefix: qd6m,  type: MQB}
+- {prefix: qf6m,  type: MQA}
+- {prefix: qd7m,  type: MQB}
+- {prefix: qd8m,  type: MQB}
+- {prefix: qf9m,  type: MQA}
+- {prefix: qd10m, type: MQB}
+# dispersion suppressors of IP2, 4, 6, 8 (c, d, f, g, i, j)
+- {prefix: qd0c,  type: MQB}
+- {prefix: qd0d,  type: MQB}
+- {prefix: qd0f,  type: MQB}
+- {prefix: qd0g,  type: MQB}
+- {prefix: qd2d,  type: MQB}
+- {prefix: qd2f,  type: MQB}
+- {prefix: qd2g,  type: MQB}
+- {prefix: qd4c,  type: MQB}
+- {prefix: qd4d,  type: MQB}
+- {prefix: qd4f,  type: MQB}
+- {prefix: qd4g,  type: MQB}
+- {prefix: qd4i,  type: MQB}
+- {prefix: qd4j,  type: MQB}
+- {prefix: qd6c,  type: MQB}
+- {prefix: qd6d,  type: MQB}
+- {prefix: qd6i,  type: MQB}
+- {prefix: qd6j,  type: MQB}
+- {prefix: qf0d,  type: MQA}
+- {prefix: qf0f,  type: MQA}
+- {prefix: qf0g,  type: MQA}
+- {prefix: qf1f,  type: MQA}
+- {prefix: qf1g,  type: MQA}
+- {prefix: qf3d,  type: MQA}
+- {prefix: qf3f,  type: MQA}
+- {prefix: qf3g,  type: MQA}
+- {prefix: qf5c,  type: MQA}
+- {prefix: qf5d,  type: MQA}
+- {prefix: qf5i,  type: MQA}
+- {prefix: qf5j,  type: MQA}
 
-# --- Lettered MQE: qf1[a-d] -> MQE[A-D], qd0[a-c] -> MQED[A-C] ---------------
-- {prefix: qf1a,  type: MQEA}
-- {prefix: qf1b,  type: MQEB}
-- {prefix: qf1c,  type: MQEC}
-- {prefix: qf1d,  type: MQED}
-- {prefix: qd0a,  type: MQEDA}
-- {prefix: qd0b,  type: MQEDB}
-- {prefix: qd0c,  type: MQEDC}
+# --- Final doublet: MQXDA / MQXDB / MQXF -----------------------------------
+# Told apart by length: QD0A 0.8 m, QD0B 1.846 m, the four QF1 1.07 m. QD0A has the
+# length of the MQMC quadrupoles but keeps its own code (final doublet, 14 times
+# stronger). qf1c and qf1d without a side letter are dispersion suppressor
+# quadrupoles, so the insertion ones are listed first.
+- {prefix: qf1a,  type: MQXF}
+- {prefix: qf1b,  type: MQXF}
+- {prefix: qf1cl, type: MQXF}
+- {prefix: qf1cr, type: MQXF}
+- {prefix: qf1c,  type: MQA}    # dispersion suppressor, 2.5 m
+- {prefix: qf1dl, type: MQXF}
+- {prefix: qf1dr, type: MQXF}
+- {prefix: qf1d,  type: MQA}    # dispersion suppressor, 2.5 m
+- {prefix: qd0a,  type: MQXDA}
+- {prefix: qd0b,  type: MQXDB}
 
-# --- MQY: MQYA-MQYD ----------------------------------------------------------
-# Two spellings map to the same types; the lettered ones must come first
-# (qy1a before qy1).
-- {prefix: qy1a,  type: MQYA}
-- {prefix: qy1b,  type: MQYB}
-- {prefix: qy1c,  type: MQYC}
-- {prefix: qy1d,  type: MQYD}
-- {prefix: qy1,   type: MQYA}
-- {prefix: qy2,   type: MQYB}
-- {prefix: qy3,   type: MQYC}
-- {prefix: qy4,   type: MQYD}
-
-# --- MQX: MQXA-MQXC ----------------------------------------------------------
-# Same pattern: lettered first (qx0a before qx0).
-- {prefix: qx0a,  type: MQXA}
-- {prefix: qx0b,  type: MQXB}
-- {prefix: qx0c,  type: MQXC}
-- {prefix: qx0,   type: MQXA}
-- {prefix: qx1,   type: MQXB}
-- {prefix: qx2,   type: MQXC}
-
-# --- Numbered MQE: MQE2-MQE20, one type per position -------------------------
-# Kept last: it holds the shortest prefixes (qd3, qd4, qf5, ...).
-- {prefix: qf2r,  type: MQE2}
-- {prefix: qf2l,  type: MQE2}
-- {prefix: qd3,   type: MQE3}
-- {prefix: qd4,   type: MQE4}
-- {prefix: qf5,   type: MQE5}
-- {prefix: qd6r,  type: MQE6}
-- {prefix: qd6l,  type: MQE6}
-- {prefix: qd7,   type: MQE7}
-- {prefix: qf8,   type: MQE8}
-- {prefix: qd9,   type: MQE9}
-- {prefix: qf10,  type: MQE10}
-- {prefix: qd11,  type: MQE11}
-- {prefix: qf12,  type: MQE12}
-- {prefix: qf13r, type: MQE13}
-- {prefix: qf13l, type: MQE13}
-- {prefix: qd14r, type: MQE14}
-- {prefix: qd14l, type: MQE14}
-- {prefix: qf15r, type: MQE15}
-- {prefix: qf15l, type: MQE15}
-- {prefix: qd16,  type: MQE16}
-- {prefix: qf17,  type: MQE17}
-- {prefix: qd18r, type: MQE18}
-- {prefix: qd18l, type: MQE18}
-- {prefix: qf19,  type: MQE19}
-- {prefix: qd20,  type: MQE20}
+# --- Insertion quadrupoles: one code per length ----------------------------
+# MQM is 1.6 m, MQMC 0.8 m (shorter) and MQML 2.4 m (longer), the pattern of the LHC
+# MQM / MQMC / MQML. Focusing and defocusing share a code: the sign changes with
+# the energy for some of them. Left and right of an IP can differ in length for
+# the same optics family, so each side is listed on its own.
+# Standard lengths: 2.5 m is MQA (qf7c, qf7d, qf7i, qf7j and qf7f at Z).
+# MQM
+- {prefix: qd10c, type: MQM}
+- {prefix: qd10d, type: MQM}
+- {prefix: qd10f, type: MQM}
+- {prefix: qd10g, type: MQM}
+- {prefix: qd10i, type: MQM}
+- {prefix: qd10j, type: MQM}
+- {prefix: qd11l, type: MQM}
+- {prefix: qd11r, type: MQM}
+- {prefix: qd12c, type: MQM}
+- {prefix: qd12d, type: MQM}
+- {prefix: qd12g, type: MQM}
+- {prefix: qd12i, type: MQM}
+- {prefix: qd12j, type: MQM}
+- {prefix: qd14f, type: MQM}
+- {prefix: qd14g, type: MQM}
+- {prefix: qd14l, type: MQM}
+- {prefix: qd14r, type: MQM}
+- {prefix: qd16c, type: MQM}
+- {prefix: qd16d, type: MQM}
+- {prefix: qd16f, type: MQM}
+- {prefix: qd16g, type: MQM}
+- {prefix: qd16l, type: MQM}
+- {prefix: qd16r, type: MQM}
+- {prefix: qd18c, type: MQM}
+- {prefix: qd18d, type: MQM}
+- {prefix: qd18f, type: MQM}
+- {prefix: qd18l, type: MQM}
+- {prefix: qd18r, type: MQM}
+- {prefix: qd20l, type: MQM}
+- {prefix: qf10l, type: MQM}
+- {prefix: qf10r, type: MQM}
+- {prefix: qf11c, type: MQM}
+- {prefix: qf11d, type: MQM}
+- {prefix: qf11f, type: MQM}
+- {prefix: qf11g, type: MQM}
+- {prefix: qf11i, type: MQM}
+- {prefix: qf11j, type: MQM}
+- {prefix: qf12l, type: MQM}
+- {prefix: qf12r, type: MQM}
+- {prefix: qf13f, type: MQM}
+- {prefix: qf13g, type: MQM}
+- {prefix: qf13l, type: MQM}
+- {prefix: qf13r, type: MQM}
+- {prefix: qf15c, type: MQM}
+- {prefix: qf15d, type: MQM}
+- {prefix: qf15f, type: MQM}
+- {prefix: qf15g, type: MQM}
+- {prefix: qf17c, type: MQM}
+- {prefix: qf17d, type: MQM}
+- {prefix: qf17f, type: MQM}
+- {prefix: qf17g, type: MQM}
+- {prefix: qf17l, type: MQM}
+- {prefix: qf17r, type: MQM}
+- {prefix: qf19r, type: MQM}
+- {prefix: qd4r,  type: MQM}
+- {prefix: qd6r,  type: MQM}
+- {prefix: qd7r,  type: MQM}
+- {prefix: qd8c,  type: MQM}
+- {prefix: qd8d,  type: MQM}
+- {prefix: qd8f,  type: MQM}
+- {prefix: qd8g,  type: MQM}
+- {prefix: qd8i,  type: MQM}
+- {prefix: qd8j,  type: MQM}
+- {prefix: qf2l,  type: MQM}
+- {prefix: qf2r,  type: MQM}
+- {prefix: qf5l,  type: MQM}
+- {prefix: qf5r,  type: MQM}
+- {prefix: qf8l,  type: MQM}
+- {prefix: qf8r,  type: MQM}
+- {prefix: qf9c,  type: MQM}
+- {prefix: qf9d,  type: MQM}
+- {prefix: qf9f,  type: MQM}
+- {prefix: qf9g,  type: MQM}
+- {prefix: qf9i,  type: MQM}
+- {prefix: qf9j,  type: MQM}
+- {prefix: qx0l,  type: MQM}
+- {prefix: qx0r,  type: MQM}
+- {prefix: qx1l,  type: MQM}
+- {prefix: qx1r,  type: MQM}
+- {prefix: qx2l,  type: MQM}
+- {prefix: qx2r,  type: MQM}
+- {prefix: qy1r,  type: MQM}
+- {prefix: qy2r,  type: MQM}
+- {prefix: qy3l,  type: MQM}
+- {prefix: qy3r,  type: MQM}
+- {prefix: qy4l,  type: MQM}
+- {prefix: qy4r,  type: MQM}
+# MQMC
+- {prefix: qd20r, type: MQMC}
+- {prefix: qf13i, type: MQMC}
+- {prefix: qf13j, type: MQMC}
+- {prefix: qd3l,  type: MQMC}
+- {prefix: qd3r,  type: MQMC}
+- {prefix: qd4l,  type: MQMC}
+- {prefix: qd6l,  type: MQMC}
+- {prefix: qd7l,  type: MQMC}
+- {prefix: qd9l,  type: MQMC}
+- {prefix: qd9r,  type: MQMC}
+- {prefix: qy1l,  type: MQMC}
+# MQML
+- {prefix: qf15l, type: MQML}
+- {prefix: qf15r, type: MQML}
+- {prefix: qf19l, type: MQML}
+- {prefix: qy2l,  type: MQML}
+# MQA
+- {prefix: qf7c,  type: MQA}
+- {prefix: qf7d,  type: MQA}
+- {prefix: qf7i,  type: MQA}
+- {prefix: qf7j,  type: MQA}
+# qf7f is 2.5 m at Z (name 'qf7f.') and 5.0 m at the T energy ('qf7f_high_energy')
+- {prefix: 'qf7f.', type: MQAR}
+# qd12f is 1.6 m; qd12fa (0.7 m) and qd12fb (0.9 m) are its two halves at Z and stay
+# unnamed, so these two prefixes stop at the end of the family name.
+- {prefix: 'qd12f.', type: MQM}
+- {prefix: 'qd12f_', type: MQM}
+# IP6. qf5f is 5.0 m at Z (MQARL, L = long) and qd6f 5.1 m (MQBRL). At the T
+# energy the dispersion suppressor ones are 2.5 m: MQA here, then MQAN through
+# spacing_codes.
+- {prefix: 'qf5f.', type: MQARL}
+- {prefix: 'qf5f_', type: MQA}
+- {prefix: 'qf5g_', type: MQA}
+- {prefix: 'qd6f.', type: MQBRL}
+# Left unnamed on purpose, until the optics authors say what they are: qd12fa,
+# qd12fb (0.7 m + 0.9 m, one 1.6 m magnet?), and qd6f and qf7f at T.
 
 # =============================================================================
 sextupole_types:
@@ -163,87 +318,118 @@ sextupole_types:
 # Also holds the octupole and decapole families. No prefix here extends
 # another, so the order inside this list is free.
 
-# --- Arc-type sextupoles: MSF ------------------------------------------------
-- {prefix: sf1a,  type: MSF}
-- {prefix: sf1b,  type: MSF}
-- {prefix: sf1c,  type: MSF}
-- {prefix: sf1d,  type: MSF}
-- {prefix: sf1f,  type: MSF}
-- {prefix: sf1i,  type: MSF}
-- {prefix: sf2a,  type: MSF}
-- {prefix: sf2b,  type: MSF}
-- {prefix: sf2c,  type: MSF}
-- {prefix: sf2d,  type: MSF}
-- {prefix: sf2f,  type: MSF}
-- {prefix: sf2i,  type: MSF}
-- {prefix: sf3a,  type: MSF}
-- {prefix: sf3b,  type: MSF}
-- {prefix: sf3c,  type: MSF}
-- {prefix: sf3d,  type: MSF}
-- {prefix: sf3f,  type: MSF}
-- {prefix: sf3i,  type: MSF}
-- {prefix: sf4a,  type: MSF}
-- {prefix: sf4b,  type: MSF} 
-- {prefix: sf4c,  type: MSF}
-- {prefix: sf4d,  type: MSF}
-- {prefix: sf4f,  type: MSF}
-- {prefix: sf4i,  type: MSF}
+# --- Arc-type sextupoles: MSA ------------------------------------------------
+- {prefix: sf1a,  type: MSA}
+- {prefix: sf1b,  type: MSA}
+- {prefix: sf1c,  type: MSA}
+- {prefix: sf1d,  type: MSA}
+- {prefix: sf1f,  type: MSA}
+- {prefix: sf1i,  type: MSA}
+- {prefix: sf2a,  type: MSA}
+- {prefix: sf2b,  type: MSA}
+- {prefix: sf2c,  type: MSA}
+- {prefix: sf2d,  type: MSA}
+- {prefix: sf2f,  type: MSA}
+- {prefix: sf2i,  type: MSA}
+- {prefix: sf3a,  type: MSA}
+- {prefix: sf3b,  type: MSA}
+- {prefix: sf3c,  type: MSA}
+- {prefix: sf3d,  type: MSA}
+- {prefix: sf3f,  type: MSA}
+- {prefix: sf3i,  type: MSA}
+- {prefix: sf4a,  type: MSA}
+- {prefix: sf4b,  type: MSA} 
+- {prefix: sf4c,  type: MSA}
+- {prefix: sf4d,  type: MSA}
+- {prefix: sf4f,  type: MSA}
+- {prefix: sf4i,  type: MSA}
+# dispersion suppressor only
+- {prefix: sf1m,  type: MSA}
+- {prefix: sf2m,  type: MSA}
+- {prefix: sf3m,  type: MSA}
+- {prefix: sf4m,  type: MSA}
+- {prefix: sf5c,  type: MSA}
+- {prefix: sf5d,  type: MSA}
+- {prefix: sf5f,  type: MSA}
+- {prefix: sf5i,  type: MSA}
+- {prefix: sf5m,  type: MSA}
+- {prefix: sf6c,  type: MSA}
+- {prefix: sf6d,  type: MSA}
+- {prefix: sf6f,  type: MSA}
+- {prefix: sf6i,  type: MSA}
 
-# --- Arc-type sextupoles: MSD ------------------------------------------------
-- {prefix: sd1a,  type: MSD}
-- {prefix: sd1b,  type: MSD}
-- {prefix: sd1c,  type: MSD}
-- {prefix: sd1d,  type: MSD}
-- {prefix: sd1f,  type: MSD}
-- {prefix: sd1i,  type: MSD}
-- {prefix: sd2a,  type: MSD}
-- {prefix: sd2b,  type: MSD}
-- {prefix: sd2c,  type: MSD}
-- {prefix: sd2d,  type: MSD}
-- {prefix: sd2f,  type: MSD}
-- {prefix: sd2i,  type: MSD}
-- {prefix: sd3a,  type: MSD}
-- {prefix: sd3b,  type: MSD}
-- {prefix: sd3c,  type: MSD}
-- {prefix: sd3d,  type: MSD}
-- {prefix: sd3f,  type: MSD}
-- {prefix: sd3i,  type: MSD}  
-- {prefix: sd4a,  type: MSD}
-- {prefix: sd4b,  type: MSD}  
-- {prefix: sd4c,  type: MSD}
-- {prefix: sd4d,  type: MSD}
-- {prefix: sd4f,  type: MSD}
-- {prefix: sd4i,  type: MSD}
+# --- Arc-type sextupoles: MSB ------------------------------------------------
+- {prefix: sd1a,  type: MSB}
+- {prefix: sd1b,  type: MSB}
+- {prefix: sd1c,  type: MSB}
+- {prefix: sd1d,  type: MSB}
+- {prefix: sd1f,  type: MSB}
+- {prefix: sd1i,  type: MSB}
+- {prefix: sd2a,  type: MSB}
+- {prefix: sd2b,  type: MSB}
+- {prefix: sd2c,  type: MSB}
+- {prefix: sd2d,  type: MSB}
+- {prefix: sd2f,  type: MSB}
+- {prefix: sd2i,  type: MSB}
+- {prefix: sd3a,  type: MSB}
+- {prefix: sd3b,  type: MSB}
+- {prefix: sd3c,  type: MSB}
+- {prefix: sd3d,  type: MSB}
+- {prefix: sd3f,  type: MSB}
+- {prefix: sd3i,  type: MSB}  
+- {prefix: sd4a,  type: MSB}
+- {prefix: sd4b,  type: MSB}  
+- {prefix: sd4c,  type: MSB}
+- {prefix: sd4d,  type: MSB}
+- {prefix: sd4f,  type: MSB}
+- {prefix: sd4i,  type: MSB}
+# dispersion suppressor only
+- {prefix: sd1m,  type: MSB}
+- {prefix: sd2m,  type: MSB}
+- {prefix: sd3m,  type: MSB}
+- {prefix: sd4m,  type: MSB}
 
 
 
-# --- Arc-type MSXT -----------------------------------------------------------
-- {prefix: ssxt,  type: MSXT}
+# --- Arc skew sextupole: MSS -----------------------------------------------------------
+- {prefix: ssxt,  type: MSS}
 
-# --- MSXF / MSYD -------------------------------------------------------------
-- {prefix: sfx1,  type: MSXF}
-- {prefix: sfx2,  type: MSXF}
-- {prefix: sdy1,  type: MSYD}
-- {prefix: sdy2,  type: MSYD}
+# --- Straight sections: MSA (0.3 m) and MSX (0.6 m) --------------------------
+# One code per length. The 0.3 m ones have the length of the arc MSA, so they
+# take its code; sdm1 is defocusing but the code names the length, not the sign.
+# The 0.6 m ones exist only in the final focus, so X marks them. The crab
+# sextupoles are 0.6 m as well but keep MSC (see crab_sextupoles).
+- {prefix: sdm1,  type: MSA}
+- {prefix: sfm2,  type: MSA}
+- {prefix: sfx1,  type: MSX}
+- {prefix: sfx2,  type: MSX}
+- {prefix: sdy1,  type: MSX}
+- {prefix: sdy2,  type: MSX}
 
-# --- MSED / MSEF / MSMF ------------------------------------------------------
-- {prefix: sdm1,  type: MSED}
-- {prefix: sfm2,  type: MSEF}
-- {prefix: sf3m,  type: MSMF}
+# --- Octupoles: MO (dispersion suppressors), MCOX (final focus) ---------------
+# MO: oc1f, oc1i, oc1m, all 0.39 m.
+- {prefix: oc1f,  type: MO}
+- {prefix: oc1i,  type: MO}
+- {prefix: oc1m,  type: MO}
+# MCOX: the octupoles of the final focus (cells 2 to 30 of IP1, 3, 5, 7). oct1,
+# oct2, ocx1 and ocx2 are 0.10 m. ocd0b, ocf1b, ocy1 and ocy2 are THIN (no length
+# in the optics); they take MCOX provisionally, same as the thick ones, until the
+# optics authors give them a length. Rename them if it differs from 0.10 m.
+- {prefix: oct1,  type: MCOX}
+- {prefix: oct2,  type: MCOX}
+- {prefix: ocx1,  type: MCOX}
+- {prefix: ocx2,  type: MCOX}
+- {prefix: ocd0b, type: MCOX}
+- {prefix: ocf1b, type: MCOX}
+- {prefix: ocy1,  type: MCOX}
+- {prefix: ocy2,  type: MCOX}
 
-# --- Octupoles: MOE, MOX[A-C], MOY[A-C] --------------------------------------
-- {prefix: oct0,  type: MOE}
-- {prefix: oct2,  type: MOXA}
-- {prefix: ocx2,  type: MOXB}
-- {prefix: ocx1,  type: MOXC}
-- {prefix: oct1,  type: MOYA}
-- {prefix: ocy2,  type: MOYB}
-- {prefix: ocy1,  type: MOYC}
-
-# --- Decapoles: MDF / MDD / MDE ----------------------------------------------
-- {prefix: decf,  type: MDF}
-- {prefix: decd,  type: MDD}
-- {prefix: dec1,  type: MDE}
+# --- Decapoles: MCD -----------------------------------------------------------
+# All thin and all in the final focus, so no X is needed. Provisional like the
+# thin octupoles: no length yet.
+- {prefix: decf,  type: MCD}
+- {prefix: decd,  type: MCD}
+- {prefix: dec1,  type: MCD}
 
 # =============================================================================
 insertion_dipole_types:
@@ -259,48 +445,36 @@ insertion_dipole_types:
 # - {prefix: df1a,  type: MBD}
 # - {prefix: ds1a,  type: MBD}
 
-# --- MBS ---------------------------------------------------------------------
+# --- MBS: 4.0 m ----------------------------------------------------------------
 - {prefix: vsei1, type: MBS}
 - {prefix: vsei2, type: MBS}
 
-# --- MB0A-MB0D ---------------------------------------------------------------
-- {prefix: b0al,  type: MB0A}
-- {prefix: b0bl,  type: MB0B}
-- {prefix: b0cl,  type: MB0C}
-- {prefix: b0dl,  type: MB0D}
+# --- MBIA: 4.0 m injection dipoles of IP2 ---------------------------------------
+# Same length as MBS but horizontal and used for injection, so a code of its
+# own (user decision 2026-12-13). Provisional until checked on the CERN naming
+# portal.
+- {prefix: di0l,  type: MBIA}
+- {prefix: di0r,  type: MBIA}
 
-# --- MBE1 --------------------------------------------------------------------
-- {prefix: b1lb,  type: MBE1}
-- {prefix: b1ra,  type: MBE1A}
-- {prefix: b1rb,  type: MBE1B}
-- {prefix: b1rc,  type: MBE1C}
-- {prefix: b1rd,  type: MBE1D}
-- {prefix: b1re,  type: MBE1E}
+# --- MBD / MBIB: 9.375 m, the length of the arc dipoles -------------------------
+# MBD: the dogleg dipoles of IP4, 6 and 8. MBIB: the injection dipoles of IP2
+# (MBIA is the 4.0 m one above).
+- {prefix: mbd1_inj, type: MBIB}
+- {prefix: mbd2_inj, type: MBIB}
+- {prefix: dogl,  type: MBD}
+- {prefix: dogr,  type: MBD}
 
-# --- MBE3 --------------------------------------------------------------------
-- {prefix: b3l,   type: MBE3}
-- {prefix: b3r,   type: MBE3}
-
-# --- MBE4 --------------------------------------------------------------------
-- {prefix: b4la,  type: MBE4A}
-- {prefix: b4lb,  type: MBE4B}
-- {prefix: b4lc,  type: MBE4C}
-- {prefix: b4ra,  type: MBE4A}
-- {prefix: b4rb,  type: MBE4B}
-
-# --- MBE5 --------------------------------------------------------------------
-- {prefix: b5l,   type: MBE5}
-- {prefix: b5ra,  type: MBE5A}
-- {prefix: b5rb,  type: MBE5B}
-
-# --- MBE6 --------------------------------------------------------------------
-- {prefix: b6l,   type: MBE6}
-- {prefix: b6r,   type: MBE6}
-
-# --- MBE7 --------------------------------------------------------------------
-- {prefix: b7l,   type: MBE7}
-- {prefix: b7ra,  type: MBE7A}
-- {prefix: b7rb,  type: MBE7B}
+# --- MBX: 13.3 m, the dipoles of the final focus ---------------------------------
+# One code for all of them. Their angle goes from 0.08 to 1.5 mrad, and the
+# circuit says which group a dipole is in.
+- {prefix: b1,    type: MBX}
+- {prefix: b2,    type: MBX}
+- {prefix: b3,    type: MBX}
+- {prefix: b4,    type: MBX}
+- {prefix: b5,    type: MBX}
+- {prefix: b6,    type: MBX}
+- {prefix: b7,    type: MBX}
+- {prefix: bsl,   type: MBX}
 
 # Trailing name parts that record where a magnet sits rather than what it is.
 # Removed before the family is derived.

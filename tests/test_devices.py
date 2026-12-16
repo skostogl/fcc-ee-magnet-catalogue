@@ -213,7 +213,7 @@ def test_device_cell_matches_its_quadrupole(built: dict) -> None:
             expected = cell_parts(quad_name)
             if not expected.is_complete:
                 continue
-            assert row["new_name"].endswith(expected.suffix), (
+            assert cell_parts(row["new_name"]) == expected, (
                 f"{configuration}: {row['name']} -> {row['new_name']} "
                 f"but its quad {row['associated_quad']} is {quad_name}"
             )
@@ -270,3 +270,52 @@ def test_no_unexplained_missing_devices(built: dict) -> None:
             f"{configuration}: {len(missing)} quadrupoles with unexplained "
             f"missing devices, e.g. {dict(list(missing.items())[:5])}"
         )
+
+
+# ── Device region follows the quadrupole ────────────────────────────────────
+
+
+@pytest.mark.parametrize("configuration", ["z", "t"])
+def test_device_has_the_region_of_its_quadrupole(
+    catalogue_builds, configuration: str
+) -> None:
+    """A device sits in the region of its quadrupole, not of its own position.
+
+    A BPM or corrector shares ``s`` with the entrance of its quadrupole. Taking
+    the region from its own place in the line put it before the region boundary
+    marker, so the four cell-200 devices at IP1/3/5/7 were tagged DS while their
+    quadrupole is in the arc, and the cell-100 devices were tagged INS while
+    their quadrupole is in the dispersion suppressor.
+    """
+    catalogue = catalogue_builds(configuration, 1)
+    region_of_magnet = dict(zip(catalogue.magnets["name"], catalogue.magnets["region"]))
+    devices = catalogue.devices
+    expected = devices["associated_quad"].map(region_of_magnet)
+
+    assert expected.notna().all(), "a device has no quadrupole in the magnet list"
+    wrong = devices[devices["region"] != expected]
+    assert wrong.empty, (
+        f"{configuration}: {len(wrong)} devices not in their quadrupole's region, "
+        f"e.g. {wrong[['new_name', 'region']].head(5).values.tolist()}"
+    )
+
+
+@pytest.mark.parametrize("configuration", ["z", "t"])
+def test_device_region_agrees_with_its_cell_number(
+    catalogue_builds, configuration: str
+) -> None:
+    """Cells 100-199 are dispersion suppressor, 200-317 are arc."""
+    devices = catalogue_builds(configuration, 1).devices
+    cell = pd.to_numeric(devices["cell"], errors="coerce")
+    region = devices["region"].astype(str)
+
+    in_arc = devices[(cell >= 200) & (cell <= 317)]
+    assert in_arc["region"].astype(str).str.startswith("ARC").all(), (
+        in_arc.loc[~in_arc["region"].astype(str).str.startswith("ARC"), ["new_name", "region"]]
+        .head(5).values.tolist()
+    )
+    in_ds = devices[(cell >= 100) & (cell <= 199)]
+    assert in_ds["region"].astype(str).str.startswith("DS").all(), (
+        in_ds.loc[~in_ds["region"].astype(str).str.startswith("DS"), ["new_name", "region"]]
+        .head(5).values.tolist()
+    )

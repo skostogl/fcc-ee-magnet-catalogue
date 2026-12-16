@@ -47,7 +47,7 @@ DEVICE_COLUMNS = [
 
 MULTIPOLE_COLUMNS = [
     "name", "new_name", "family", "multipole_type", "region", "s", "length",
-    "k3l", "k4l",
+    "k3l", "k4l", "comment",
 ]
 
 CIRCUIT_COLUMNS = [

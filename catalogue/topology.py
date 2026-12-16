@@ -36,6 +36,7 @@ from catalogue import rules
 from catalogue.lattice import (
     LoadedLattice,
     element_length,
+    is_mirrored,
     marker_positions,
     strip_beam_suffix,
 )
@@ -179,8 +180,14 @@ def marker_name(kind: str, ip: str) -> str:
 def build_transitions(
     marker_s: dict[str, float],
     element_index: dict[str, int],
+    *,
+    mirrored: bool = False,
 ) -> list[Transition]:
     """Sorted region boundaries from the marker positions.
+
+    With ``mirrored``, the display labels swap L and R (``DS1R`` <-> ``DS1L``,
+    ``ARC21`` -> ``ARC12``), so that both beams give a place the same label.
+    The circuit labels stay in the beam's own direction.
 
     An ARC label needs the IP at the far end, taken from the next
     ``end_arc_start_ds`` marker: that is how the arc sequence comes from the
@@ -211,11 +218,16 @@ def build_transitions(
         if kind == "ARC":
             far_ip = _next_arc_end_ip(ordered_names, position)
             circuit_label = f"ARC_{ip}_{far_ip}"
-            display_label = f"ARC{sector}{IP_SECTOR.get(far_ip, '?')}"
+            ends = [sector, IP_SECTOR.get(far_ip, "?")]
+            if mirrored:
+                ends.reverse()
+            display_label = f"ARC{ends[0]}{ends[1]}"
         elif kind == "DS_R":
-            circuit_label, display_label = f"DS_{ip}_r", f"DS{sector}R"
+            circuit_label = f"DS_{ip}_r"
+            display_label = f"DS{sector}{'L' if mirrored else 'R'}"
         elif kind == "DS_L":
-            circuit_label, display_label = f"DS_{ip}_l", f"DS{sector}L"
+            circuit_label = f"DS_{ip}_l"
+            display_label = f"DS{sector}{'R' if mirrored else 'L'}"
         else:
             circuit_label, display_label = f"INS_{ip}", f"INS{sector}"
 
@@ -544,7 +556,9 @@ def build_topology(
         for name, s in marker_s_twiss.items()
     }
 
-    transitions = build_transitions(marker_s_twiss, element_index)
+    transitions = build_transitions(
+        marker_s_twiss, element_index, mirrored=is_mirrored(loaded.beam)
+    )
     if check:
         check_marker_preconditions(transitions)
 

@@ -10,6 +10,26 @@ an entry below.
 
 ## Unreleased
 
+### 2026-12-16 — the codes of the collider naming document
+
+The type codes now match the collider magnet naming document.
+
+- MQF, MQD, MSF, MSD become MQA, MQB, MSA, MSB.
+- MOX becomes MCOX, MD becomes MCD, correctors MCH, MCV become MCBH, MCBV.
+- Dogleg dipoles of IP4, 6, 8 become MBD (they were MB).
+- IP2 injection dipoles: MBI becomes MBIA (4 m), and `mbd1_inj`, `mbd2_inj`
+  become MBIB (they were MB).
+- IP6 quadrupoles `qf5f` (5.0 m at Z) is MQARL, `qd6f` (5.1 m at Z) is MQBRL,
+  `qf7f` at Z is MQAR.
+- New key `spacing_codes`: in IP6, where the beam spacing differs from the arcs,
+  MB, MQA, MQB, MSA, MSB take an R at Z (cells 100-116) and an N at T (cells
+  100-114), and the T straight-section MQM become MQMN.
+
+**Effect on the output:** names only, in all four catalogues. Fields, circuits
+and counts are unchanged. The RF trim circuits are named after their dipole, so
+some are now `CIRCUIT_MBR...` or `CIRCUIT_MBN...`. The summary sheets drop the
+dipole letter for every lettered dipole type, not only MB.
+
 ### 2026-11-25 — the arc split names a polarity, not a family
 
 `arc_split_quad_prefix: qf3a` is replaced by `arc_split_quad_polarity: qf`. The

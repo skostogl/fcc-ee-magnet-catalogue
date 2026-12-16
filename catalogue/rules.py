@@ -199,11 +199,14 @@ SCHEMA: dict[str, dict[str, Any]] = {
         "optional": (
             "cell_numbering_types", "device_prefixes_to_skip",
             "arc_split_quad_polarity", "dipoles", "crab_sextupoles",
-            "name_qualifiers",
+            "name_qualifiers", "spacing_codes",
         ),
         "nested": {
             "cells": ("insertion_first", "ds_offset", "arc_offset"),
-            "dipoles": ("prefixes", "default_letter", "letter_choices", "type"),
+            "dipoles": (
+                "prefixes", "default_letter", "letter_choices", "type",
+                "lettered_types",
+            ),
             "crab_sextupoles": ("prefixes", "type", "letters"),
         },
     },
