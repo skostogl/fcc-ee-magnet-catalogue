@@ -10,6 +10,17 @@ an entry below.
 
 ## Unreleased
 
+### 2026-12-16 — individual circuits for SSXT, octupoles, decapoles, correctors
+
+- SSXT are taken out of the main sextupole circuits: 13 per arc, each powered
+  individually, instead of one circuit per arc.
+- Every octupole, decapole and corrector has its own `STANDALONE::` circuit, in
+  the `Circuit` column of its sheet and in `Circuit_Overview`. BPMs have none.
+
+**Effect on the output:** the `Circuit` column of the SSXT, multipole and
+corrector rows, and more rows in `Circuit_Overview`. Names, strengths and the
+other circuits are unchanged.
+
 ### 2026-12-16 — the codes of the collider naming document
 
 The type codes now match the collider magnet naming document.

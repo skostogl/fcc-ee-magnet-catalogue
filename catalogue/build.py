@@ -221,6 +221,12 @@ def build(
         row["region"] = magnet_region.get(
             row["associated_quad"], region_of(row["name"], row["s"])
         )
+        # Every corrector is powered on its own; a BPM is not powered.
+        row["circuit"] = (
+            circuits_module.standalone_name(row["name"])
+            if row["device_type"].endswith("Corrector")
+            else ""
+        )
 
     log("  partner beam")
     partner_beam = 2 if beam == 1 else 1
@@ -243,6 +249,8 @@ def build(
     for row in multipoles:
         row["new_name"] = names.get(row["name"], UNDEFINED_TYPE)
         row["region"] = region_of(row["name"], row["s"])
+        # Every octupole and decapole is powered on its own.
+        row["circuit"] = circuits_module.standalone_name(row["name"])
         # A thin element has no length to compare with, so its type code rests
         # on the optics family alone. Say so, to be revisited when it has one.
         row["comment"] = THIN_MULTIPOLE_NOTE if row["length"] == 0 else ""

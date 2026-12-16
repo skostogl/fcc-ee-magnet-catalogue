@@ -245,6 +245,7 @@
    "Region",
    "s [m]",
    "Length [m]",
+   "Circuit",
    "k3L [1/m\u00b3]",
    "k4L [1/m\u2074]",
    "Comment"

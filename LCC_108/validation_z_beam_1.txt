@@ -1,6 +1,6 @@
 ==============================================================================
 FCC-ee magnet catalogue - validation report
-configuration Z  beam 1  lattice LCC_108.4.0  rules sha256:1d81153b2079
+configuration Z  beam 1  lattice LCC_108.4.0  rules sha256:6fb97f27cd61
 ==============================================================================
 
 0 failures, 2 warnings
@@ -65,7 +65,7 @@ configuration Z  beam 1  lattice LCC_108.4.0  rules sha256:1d81153b2079
 
 [   ] 32 quadrupole half-circuits, none empty
 
-[   ] 72 sextupole circuits, none empty
+[   ] 64 sextupole circuits, none empty
 
 [   ] arc split at the nearest qf main quadrupole ['qf2a']
         arc | split at | distance from arc centre (m)

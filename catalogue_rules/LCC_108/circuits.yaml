@@ -69,7 +69,8 @@ main_circuits:
     SF2A: sf2a
     SF3A: sf3a
     SF4A: sf4a
-    SSXT: ssxt
+  # SSXT (the arc skew sextupoles) are deliberately not listed: each one is
+  # powered individually.
   group_by: [arc, family_label]
   name: 'CIRCUIT_{arc}_{family_label}'
 
