@@ -29,10 +29,10 @@ prefixes:
     code: BPM
   hcor_:
     type: Horizontal Corrector
-    code: MCH
+    code: MCBH
   vcor_:
     type: Vertical Corrector
-    code: MCV
+    code: MCBV
 same_girder_max_distance: 3.0
 excluded_quad_prefixes:
   # The twelve final-doublet families carry no corrector of either plane on

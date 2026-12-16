@@ -31,6 +31,20 @@ OPTICS_PATTERN = "strengths/optics_{configuration}.json"
 BEAM_TOKENS: dict[int, str] = {1: "p", 2: "e"}
 
 
+def beam_label(beam: int) -> str:
+    """The suffix of a new name: ``P`` for beam 1, ``E`` for beam 2."""
+    return BEAM_TOKENS[beam].upper()
+
+
+def is_mirrored(beam: int) -> bool:
+    """Whether the beam travels against beam 1, so that its right is our left.
+
+    L and R follow the LHC convention: they are those of the positron beam
+    (beam 1, clockwise), for both beams.
+    """
+    return beam == 2
+
+
 class LatticeError(RuntimeError):
     """Raised when a lattice cannot be located or fails a precondition."""
 

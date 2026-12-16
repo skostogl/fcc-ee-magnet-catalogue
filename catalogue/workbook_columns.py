@@ -24,6 +24,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from catalogue.naming import LETTERED_CODES
+
+
 #: Old heading -> new heading. The only renaming the rewrite introduces.
 RENAMED = {"Comment": "Description"}
 
@@ -115,16 +118,21 @@ def rename_for_beam(frame: pd.DataFrame, beam: int) -> pd.DataFrame:
     )
 
 
-_CELL_SUFFIX = re.compile(r"\d+[LR]\d+$")
+_CELL_SUFFIX = re.compile(r"\d+[LR]\d+(?:\.[A-Z])?$")
 
 
 def type_code(new_name: Any) -> str:
-    """``MB.A41R1`` -> ``MB.A``; ``MQD.200R3`` -> ``MQD``.
+    """``MB.A41R1.P`` -> ``MB``; ``MQD.200R3.E`` -> ``MQD``.
 
-    The family's naming code: the new name with its cell, side and sector
-    removed. The dipole letter is part of the code and stays.
+    The family's naming code: the new name with its cell, side, sector and beam
+    removed. A main dipole's letter says where it sits in its half-cell, not
+    what it is, so it is removed too.
     """
-    return _CELL_SUFFIX.sub("", str(new_name)).rstrip(".")
+    code = _CELL_SUFFIX.sub("", str(new_name)).rstrip(".")
+    base, dot, letter = code.rpartition(".")
+    if dot and len(letter) == 1 and base in LETTERED_CODES:
+        return base
+    return code
 
 
 def family_regions(magnets: pd.DataFrame) -> dict[str, str]:
@@ -466,7 +474,7 @@ MULTIPOLE_SUMMARY_COLUMNS = [
 
 MULTIPOLE_ELEMENT_COLUMNS = [
     "New Name (scheme 3)", "Old Name", "Family", "Multipole Type", "Region",
-    "s [m]", "Length [m]", "k3L [1/m³]", "k4L [1/m⁴]",
+    "s [m]", "Length [m]", "Circuit", "k3L [1/m³]", "k4L [1/m⁴]", "Comment",
 ]
 
 
@@ -475,7 +483,8 @@ def multipole_frames(multipoles: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFra
         "new_name": "New Name (scheme 3)", "name": "Old Name",
         "family": "Family", "multipole_type": "Multipole Type",
         "region": "Region", "s": "s [m]", "length": "Length [m]",
-        "k3l": "k3L [1/m³]", "k4l": "k4L [1/m⁴]",
+        "k3l": "k3L [1/m³]", "k4l": "k4L [1/m⁴]", "comment": "Comment",
+        "circuit": "Circuit",
     }
     elements = multipoles.rename(columns=renames)
     if len(multipoles):
@@ -521,6 +530,7 @@ def device_frames(
         "s": "s [m]", "length": "Length [m]", "cell": "Cell", "side": "Side",
         "sector": "Sector", "associated_quad": "Associated Quadrupole",
         "quad_distance": "Distance to Quad [m]", "k0l": "k0L [rad]",
+        "circuit": "Circuit",
         "k0sl": "k0sL [rad]",
     }
     elements = devices.rename(columns=renames)
@@ -588,15 +598,32 @@ CIRCUIT_KIND_ORDER = ("shared", "standalone", "additional")
 
 
 def circuit_overview_frame(
-    magnets: pd.DataFrame, standalone_prefix: str
+    magnets: pd.DataFrame,
+    standalone_prefix: str,
+    multipoles: pd.DataFrame | None = None,
+    devices: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """One row per circuit: shared, then standalone, then the additional trims.
 
     The inter-beam separation ranges are present and empty when no partner beam
     was matched, so a beam-2 build fills them without the sheet changing shape.
     """
+    # The octupoles, decapoles and correctors are listed in their own tables,
+    # but each has a circuit, so they are counted here too.
+    others = []
+    if multipoles is not None and len(multipoles):
+        others.append(
+            multipoles.rename(columns={"multipole_type": "element_type"})
+        )
+    if devices is not None and len(devices):
+        powered = devices[devices["circuit"].fillna("").astype(str) != ""]
+        others.append(powered.rename(columns={"device_type": "element_type"}))
+    everything = (
+        pd.concat([magnets, *others], ignore_index=True) if others else magnets
+    )
+
     rows = []
-    for circuit, members in magnets.groupby("circuit", sort=True):
+    for circuit, members in everything.groupby("circuit", sort=True):
         ordered = members.sort_values("s")
         rows.append(
             {

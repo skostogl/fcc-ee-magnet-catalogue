@@ -69,7 +69,8 @@ main_circuits:
     SF2A: sf2a
     SF3A: sf3a
     SF4A: sf4a
-    SSXT: ssxt
+  # SSXT (the arc skew sextupoles) are deliberately not listed: each one is
+  # powered individually.
   group_by: [arc, family_label]
   name: 'CIRCUIT_{arc}_{family_label}'
 
@@ -105,6 +106,7 @@ standalone_prefix: 'STANDALONE::'
 #   {circuit}  its main circuit      {family}  its family
 #   {region}   its display region    {name}    its lattice name
 #   {beam}     1 or 2
+#   {new_name} its new name  {half_cell_name} the same without the dipole letter
 # A field that does not exist fails the build and lists what is available.
 
 additional_circuits:
@@ -121,10 +123,10 @@ additional_circuits:
 - id: rf_trim
   comment: >-
     Trim for the RF insertion dipoles. One circuit per family, which is one per
-    cell. Keyed on the NEW NAME, which is what identifies a cell: the three
-    dipoles of a half-cell share one new name, whereas a family spans several
-    cells -- MBD0L_RF has 12 magnets across 4 cells, so keying on the family
-    would wire them into one circuit.
+    cell. Keyed on the HALF-CELL NAME (the new name without its dipole letter),
+    which is what identifies a cell: dipoles A, B and C of a half-cell share
+    it, whereas a family spans several cells -- MBD0L_RF has 12 magnets across
+    4 cells, so keying on the family would wire them into one circuit.
 
     Limited to the DS regions. The family test alone also caught the dogleg
     dipoles of the RF insertion itself (DOGL_RF, DOGR_RF in INS), which are not
@@ -136,4 +138,4 @@ additional_circuits:
   element_type: RBend
   family_match: '_RF$'
   regions: [DS_R, DS_L]
-  name: 'CIRCUIT_{new_name}_trim'
+  name: 'CIRCUIT_{half_cell_name}_trim'

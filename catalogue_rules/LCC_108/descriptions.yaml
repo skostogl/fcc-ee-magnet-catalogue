@@ -240,7 +240,7 @@ rules:
     text: Main sextupole
   - element_type: Sextupole
     match: '^(?:SSXT)$'
-    text: Arc sextupole (SSXT)
+    text: Arc skew sextupole
   - element_type: Sextupole
     match: '^(?:SF3M|SD3M)'
     text: Experimental insertion - sextupole in matching section

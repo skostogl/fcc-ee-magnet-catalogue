@@ -42,12 +42,12 @@ MAGNET_COLUMNS = [
 DEVICE_COLUMNS = [
     "name", "new_name", "family", "device_type", "region", "s", "length",
     "cell", "side", "sector", "cell_attribution", "associated_quad",
-    "quad_distance", "k0l", "k0sl", "comment",
+    "quad_distance", "circuit", "k0l", "k0sl", "comment",
 ]
 
 MULTIPOLE_COLUMNS = [
     "name", "new_name", "family", "multipole_type", "region", "s", "length",
-    "k3l", "k4l",
+    "circuit", "k3l", "k4l", "comment",
 ]
 
 CIRCUIT_COLUMNS = [

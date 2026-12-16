@@ -61,6 +61,12 @@ from catalogue.topology import (
 #: ``generate_catalogue.py``.
 _RULES = rules.load()
 
+#: Comment on a multipole with no length in the lattice.
+THIN_MULTIPOLE_NOTE = (
+    "Thin element: no length in the optics. Its type code is provisional until "
+    "the optics authors give it a length."
+)
+
 
 class StrictModeError(RuntimeError):
     """Raised in ``--strict`` when coverage is incomplete."""
@@ -206,8 +212,21 @@ def build(
 
     log("  devices")
     devices = device_rows(loaded, names, lambda s: "")
+    # A device belongs to the region of its quadrupole. Assigned by its own
+    # position in the line, a device that shares s with the first quadrupole
+    # of an arc comes before the arc boundary and lands in the dispersion
+    # suppressor, while its cell number (200) is an arc cell.
+    magnet_region = {row["name"]: row["region"] for row in rows}
     for row in devices:
-        row["region"] = region_of(row["name"], row["s"])
+        row["region"] = magnet_region.get(
+            row["associated_quad"], region_of(row["name"], row["s"])
+        )
+        # Every corrector is powered on its own; a BPM is not powered.
+        row["circuit"] = (
+            circuits_module.standalone_name(row["name"])
+            if row["device_type"].endswith("Corrector")
+            else ""
+        )
 
     log("  partner beam")
     partner_beam = 2 if beam == 1 else 1
@@ -230,6 +249,11 @@ def build(
     for row in multipoles:
         row["new_name"] = names.get(row["name"], UNDEFINED_TYPE)
         row["region"] = region_of(row["name"], row["s"])
+        # Every octupole and decapole is powered on its own.
+        row["circuit"] = circuits_module.standalone_name(row["name"])
+        # A thin element has no length to compare with, so its type code rests
+        # on the optics family alone. Say so, to be revisited when it has one.
+        row["comment"] = THIN_MULTIPOLE_NOTE if row["length"] == 0 else ""
 
     loaded.assert_line_unchanged("at the end of the build")
 

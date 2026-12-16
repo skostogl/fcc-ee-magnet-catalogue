@@ -1,22 +1,31 @@
 """Scheme-3 names: a type code, a cell number, a side and a sector.
 
-A new name looks like ``MQD.200R3`` or ``MB.A41R1``:
+A new name looks like ``MQD.200R3.P`` or ``MB.A41R1.E``:
 
 ``MQD`` / ``MB``
     the type code, decided by a rule on the old (lattice) name;
 ``A``
-    an optional letter, for dipoles and crab sextupoles;
+    an optional letter, for dipoles and crab sextupoles. The dipoles of a
+    half-cell are lettered A, B, C by position, each lettered type on its own
+    (the main dipoles and the insertion types named in ``dipoles.lettered_types``
+    of naming.yaml);
 ``200``
     the cell number — the index of the quadrupole the magnet belongs to;
 ``R`` / ``L``
     the side of the straight the magnet sits on;
 ``3``
-    the sector number.
+    the sector number;
+``P`` / ``E``
+    the beam, positrons or electrons.
+
+L and R follow the LHC: they are those of the positron beam, which runs
+clockwise, for both beams. Magnets side by side differ only in the suffix.
 
 Cell numbers are counted **outward from the IP**, with one offset per region so
 the region is readable from the number: insertion from 1, DS from 100, arc from
-200. Every non-quadrupole magnet takes the cell of its adjoining quadrupole, so
-a half-cell normally shares one name across its three dipoles.
+200. Every non-quadrupole magnet takes the cell of its adjoining quadrupole. The
+main dipoles of a half-cell are told apart by their letter, counted outward
+from the IP on both sides: A is the closest to the IP.
 
 Unmatched magnets
 -----------------
@@ -33,11 +42,12 @@ the nearest quadrupole fixes it.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any, Iterable, Sequence
 
 from catalogue import rules
-from catalogue.lattice import LoadedLattice
+from catalogue.lattice import LoadedLattice, beam_label, is_mirrored
 from catalogue.topology import (
     IP_SECTOR,
     Topology,
@@ -61,8 +71,8 @@ INSERTION_FIRST_CELL: int = _CELLS["insertion_first"]
 DS_CELL_OFFSET: int = _CELLS["ds_offset"]
 ARC_CELL_OFFSET: int = _CELLS["arc_offset"]
 
-#: A sextupole within this distance of a quadrupole shares its girder, and takes
-#: that quadrupole's cell rather than the upstream one.
+#: A sextupole or octupole within this distance of a quadrupole shares its
+#: girder, and takes that quadrupole's cell rather than the upstream one.
 SAME_GIRDER_MAX_DISTANCE: float = _RULES.machine["tolerances"][
     "same_girder_max_distance"
 ]
@@ -116,12 +126,27 @@ QUADRUPOLE_TYPES: dict[str, str] = _RULES.prefix_map("quadrupole_types")
 SEXTUPOLE_TYPES: dict[str, str] = _RULES.prefix_map("sextupole_types")
 INSERTION_DIPOLE_TYPES: dict[str, str] = _RULES.prefix_map("insertion_dipole_types")
 
-#: Main dipoles. The letter after the prefix, when it is a/b/c, becomes the
-#: name's letter; anything else means 'A'.
+#: Main dipoles. Those of one half-cell are lettered in order of position with
+#: the letters of letter_choices; default_letter holds the place until then.
 DIPOLE_PREFIXES: tuple[str, ...] = tuple(_DIPOLES["prefixes"])
 DIPOLE_DEFAULT_LETTER: str = _DIPOLES["default_letter"]
 DIPOLE_LETTER_CHOICES: str = _DIPOLES["letter_choices"]
 DIPOLE_TYPE: str = _DIPOLES["type"]
+
+#: Every type whose dipoles are lettered by position inside their half-cell: the
+#: main dipole type, plus the insertion types listed as lettered_types.
+LETTERED_DIPOLE_TYPES: frozenset[str] = frozenset(
+    {DIPOLE_TYPE, *_DIPOLES.get("lettered_types", ())}
+)
+
+#: Every code a lettered dipole can end up with, spacing_codes included. Used to
+#: drop the letter again when only the type is wanted.
+LETTERED_CODES: frozenset[str] = LETTERED_DIPOLE_TYPES | frozenset(
+    new
+    for rule in _RULES.naming.get("spacing_codes", ())
+    for old, new in rule["codes"].items()
+    if old in LETTERED_DIPOLE_TYPES
+)
 
 #: Crab sextupoles are lettered by their index modulo 4.
 SC_PREFIXES: tuple[str, ...] = tuple(_CRAB["prefixes"])
@@ -197,15 +222,63 @@ def crab_sextupole_type(name: str) -> tuple[str, str] | None:
     return None
 
 
-def dipole_letter(name: str) -> str:
-    """Letter of a main dipole, from the character following its prefix."""
-    for prefix in DIPOLE_PREFIXES:
-        if name.startswith(prefix):
-            suffix = name[len(prefix) :]
-            if suffix and suffix[0] in DIPOLE_LETTER_CHOICES:
-                return suffix[0].upper()
-            return DIPOLE_DEFAULT_LETTER
-    return DIPOLE_DEFAULT_LETTER
+def letter_dipoles(
+    names: dict[str, str], ordered_old_names: Iterable[str]
+) -> dict[str, str]:
+    """Letter the dipoles of each half-cell A, B, C, ...
+
+    ``ordered_old_names`` gives the order along the ring in which the letters
+    are handed out. Each lettered type counts on its own, so two types in one
+    cell both start at A. Names of anything else are returned unchanged.
+    """
+    letters = DIPOLE_LETTER_CHOICES.upper()
+    used: dict[tuple[str, str], int] = {}
+    lettered = dict(names)
+    for old_name in ordered_old_names:
+        new_name = names.get(old_name, "")
+        type_code, _, rest = new_name.partition(".")
+        if type_code not in LETTERED_DIPOLE_TYPES:
+            continue
+        if not rest.startswith(DIPOLE_DEFAULT_LETTER):
+            continue
+        half_cell = rest[len(DIPOLE_DEFAULT_LETTER) :]
+        index = used.get((type_code, half_cell), 0)
+        if index >= len(letters):
+            raise ValueError(
+                f"more than {len(letters)} {type_code} dipoles in half-cell "
+                f"{half_cell}: add letters to dipoles.letter_choices in "
+                f"naming.yaml"
+            )
+        lettered[old_name] = f"{type_code}.{letters[index]}{half_cell}"
+        used[(type_code, half_cell)] = index + 1
+    return lettered
+
+
+_CODE_CELL = re.compile(r"^([A-Z]+)\.[A-H]?(\d+)[LR](\d+)$")
+
+
+def spacing_codes(names: dict[str, str], configuration: str) -> dict[str, str]:
+    """Swap the type code of the magnets listed in ``spacing_codes``.
+
+    Each rule picks a configuration, a sector and a range of cells, and maps
+    old codes to new ones. The first matching rule wins.
+    """
+    rules_here = [
+        rule for rule in _RULES.naming.get("spacing_codes", ())
+        if rule["configuration"] == configuration
+    ]
+    renamed = dict(names)
+    for old_name, new_name in names.items():
+        match = _CODE_CELL.match(new_name)
+        if not match:
+            continue
+        code, cell, sector = match.group(1), int(match.group(2)), int(match.group(3))
+        for rule in rules_here:
+            low, high = rule["cells"]
+            if sector == rule["sector"] and low <= cell <= high and code in rule["codes"]:
+                renamed[old_name] = rule["codes"][code] + new_name[len(code):]
+                break
+    return renamed
 
 
 def format_name(
@@ -237,14 +310,21 @@ def scheme3_name(
     if element_type == "RBend":
         insertion_type = type_from_prefix(old_name, INSERTION_DIPOLE_TYPES)
         if insertion_type is not None:
-            return format_name(insertion_type, cell, side, sector)
+            # A lettered type carries the placeholder letter until
+            # letter_dipoles hands out the real ones.
+            letter = (
+                DIPOLE_DEFAULT_LETTER
+                if insertion_type in LETTERED_DIPOLE_TYPES
+                else None
+            )
+            return format_name(insertion_type, cell, side, sector, letter)
         if any(old_name.startswith(prefix) for prefix in DIPOLE_PREFIXES):
             return format_name(
-                DIPOLE_TYPE, cell, side, sector, dipole_letter(old_name)
+                DIPOLE_TYPE, cell, side, sector, DIPOLE_DEFAULT_LETTER
             )
         return format_name(UNDEFINED_TYPE, cell, side, sector)
 
-    if element_type in ("Sextupole", "Multipole"):
+    if element_type in ("Sextupole", "Multipole", "Octupole"):
         crab = crab_sextupole_type(old_name)
         if crab is not None:
             type_code, letter = crab
@@ -382,10 +462,10 @@ def _assign_cells(
 ) -> dict[str, str]:
     """Name every non-quadrupole magnet after its adjoining quadrupole.
 
-    A sextupole takes the *nearest* quadrupole when one is within the girder
-    distance, because a sextupole sits on the same girder as its quadrupole and
+    A sextupole or an octupole takes the *nearest* quadrupole when one is within
+    the girder distance, because it sits on the same girder as its quadrupole and
     can be on either side of it. Everything else takes the quadrupole towards
-    the IP.
+    the IP, or the first one out from it if there is none in between.
     """
     names: dict[str, str] = {}
     for name, s, element_type in elements:
@@ -393,7 +473,7 @@ def _assign_cells(
             continue
 
         quad = None
-        if element_type == "Sextupole":
+        if element_type in ("Sextupole", "Octupole"):
             candidate = _nearest_quad(s, quads, walker.circumference)
             if candidate is not None and (
                 circular_distance(s, candidate[1], walker.circumference)
@@ -407,9 +487,11 @@ def _assign_cells(
                 if side == "R"
                 else _upstream_quad_left(s, quads)
             )
-        if quad is None:
-            # Before the first quadrupole of the segment: fall back to it.
-            quad = min(quads, key=lambda item: item[1]) if quads else None
+        if quad is None and quads:
+            # Between the IP and the first quadrupole: take that quadrupole. It
+            # has the lowest s on the R side and the highest on the L side.
+            closest_to_ip = min if side == "R" else max
+            quad = closest_to_ip(quads, key=lambda item: item[1])
 
         names[name] = (
             scheme3_name(name, element_type, cell_of_quad[quad[0]], side, sector)
@@ -446,7 +528,7 @@ def name_arc(
     wrap_ds_l = s_ds_l < s_arc_l
 
     elements_arc, quads_arc, s0, s1, _ = walker.arc_span(s_arc_r, s_arc_l)
-    _, central_s = walker.central_quad(quads_arc, s0, s1)
+    central_name, central_s = walker.central_quad(quads_arc, s0, s1)
 
     # ── right side, numbered outward from the IP ──
     ins_r = sorted(
@@ -502,12 +584,30 @@ def name_arc(
     )
     quads_ds_r = [(n, s) for n, s, t in ds_r if t == "Quadrupole"]
 
+    # The central quadrupole goes to the right-hand side as beam 1 sees it,
+    # whichever beam is being named, so that both give it the same cell. For a
+    # mirrored beam that is its own left-hand side.
+    central_is_right = not is_mirrored(walker.loaded.beam)
+    # A sextupole sharing the central girder stays with it, even from the other
+    # side of the cut: it takes that quadrupole's cell.
+    central_girder = {central_name} | {
+        name
+        for name, s, element_type in elements_arc
+        if element_type == "Sextupole"
+        and circular_distance(s, central_s, walker.circumference)
+        <= SAME_GIRDER_MAX_DISTANCE + S_TOLERANCE
+    }
+
+    def is_right(item: Element) -> bool:
+        if item[0] in central_girder:
+            return central_is_right
+        return item[1] < central_s
+
     arc_r = sorted(
         [
             item
             for item in elements_arc
-            if item[1] >= s_arc_r - S_TOLERANCE
-            and item[1] <= central_s + S_TOLERANCE
+            if item[1] >= s_arc_r - S_TOLERANCE and is_right(item)
         ],
         key=lambda item: item[1],
     )
@@ -527,8 +627,7 @@ def name_arc(
         [
             item
             for item in elements_arc
-            if item[1] > central_s + S_TOLERANCE
-            and item[1] <= s_arc_l + S_TOLERANCE
+            if not is_right(item) and item[1] <= s_arc_l + S_TOLERANCE
         ],
         key=lambda item: item[1],
     )
@@ -622,6 +721,42 @@ def name_arc(
     return names
 
 
+#: The side letter of a name, between its cell number and its sector.
+_SIDE = re.compile(r"(?<=\d)[LR](?=\d+$)")
+
+
+def _outward_from_the_ip(walker: _Walker, names: dict[str, str]) -> list[str]:
+    """The dipoles, ordered so that each half-cell starts nearest its IP.
+
+    Takes names still in the beam's own direction: right of the IP the distance
+    from it grows with s, left of it the distance shrinks.
+    """
+    along = [name for name, _, kind in walker.elements if kind == "RBend"]
+
+    def side(old_name: str) -> str:
+        match = _SIDE.search(names.get(old_name, ""))
+        return match.group(0) if match else ""
+
+    return [n for n in along if side(n) == "R"] + [
+        n for n in reversed(along) if side(n) == "L"
+    ]
+
+
+def beam_name(name: str, beam: int) -> str:
+    """The final name: L and R as beam 1 sees them, plus the beam suffix.
+
+    ``name`` is written from the beam's own direction. A name without a cell,
+    such as an unnamed one, is returned unchanged.
+    """
+    match = _SIDE.search(name)
+    if not match:
+        return name
+    if is_mirrored(beam):
+        other = {"L": "R", "R": "L"}[match.group(0)]
+        name = name[: match.start()] + other + name[match.end() :]
+    return f"{name}.{beam_label(beam)}"
+
+
 def build_names(
     loaded: LoadedLattice, topology: Topology, *, verbose: bool = False
 ) -> dict[str, str]:
@@ -632,6 +767,9 @@ def build_names(
         names.update(name_arc(walker, arc, topology))
         if verbose:
             print(f"  {arc.label} done")
+    names = letter_dipoles(names, _outward_from_the_ip(walker, names))
+    names = spacing_codes(names, loaded.layout.configuration)
+    names = {old: beam_name(new, loaded.beam) for old, new in names.items()}
     loaded.assert_line_unchanged("after naming")
     return names
 

@@ -114,6 +114,9 @@ catalogue/            code only, no FCC names
 catalogue_rules/      data only, versioned with the lattice
   README.md           how the rules are read, and the release checklist
   CHANGELOG.md        every rule change and its effect on the output
+tools/                summaries built from the output
+  circuits_workbook.py  circuit counts per arc, DS and insertion
+  strength_ranges.py    field and gradient ranges over z and t, per beam
 generate_catalogue.py thin CLI: -c/--configuration z|w|h|t, --beam 1|2, --strict
 docs/
   DECISIONS.md                         why it behaves as it does; what changed

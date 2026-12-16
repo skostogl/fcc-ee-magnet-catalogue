@@ -600,7 +600,12 @@ def write_excel(catalogue: Any, path: Path, *, metadata: dict[str, Any]) -> Path
             {"group_by": "Region", "type_column": "Type"},
         ),
         "Circuit_Overview": (
-            columns.circuit_overview_frame(magnets, STANDALONE_PREFIX),
+            columns.circuit_overview_frame(
+                magnets,
+                STANDALONE_PREFIX,
+                catalogue.multipoles,
+                catalogue.devices,
+            ),
             {"group_by": "Circuit kind",
              "section_noun": "circuits"},
         ),
